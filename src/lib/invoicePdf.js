@@ -1,5 +1,6 @@
 // Browser side of invoice PDFs: loads the fonts, logo and signature, draws the template, then downloads, previews or returns the file.
 import { FONT_FILES, registerFonts, renderInvoice } from './invoiceTemplate'
+import { supabase } from './supabase'
 import { logEvent } from '../services/audit'
 
 const toBase64 = (buf) => { const b = new Uint8Array(buf); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s) }
@@ -45,40 +46,51 @@ async function loadDefaultLogo() {
   return defaultLogo
 }
 
-export async function buildInvoicePdf(invoice, items) {
+// The active template's settings, for invoices that haven't been issued yet (and for previews). Falls back to the built-in design.
+async function activeTemplateConfig() {
+  try { const { data } = await supabase.rpc('get_active_template'); return data?.config || null } catch { return null }
+}
+
+// options.config previews a draft template. Issued invoices always use the copy stored with them (template_snapshot),
+// so later changes to the template, logo, signature or seal never alter an issued invoice.
+export async function buildInvoicePdf(invoice, items, options = {}) {
   const [{ jsPDF }, fontData] = await Promise.all([import('jspdf'), loadFonts()])
   let issuer = invoice.issuer || {}
-  if (!issuer.company_name) {
+  if (!issuer.company_name || (!issuer.seal_url && !invoice.template_snapshot)) {
     try {
       const { getInvoiceSettings } = await import('../services/invoices')
       const s = await getInvoiceSettings()
       if (s) {
         issuer = {
-          company_name: s.company_name || issuer.company_name || 'AWENUE Global Software Solutions',
-          address: s.address || issuer.address || '',
-          email: s.email || issuer.email || 'billing@awenueglobalsoftwaresolutions.in',
-          phone: s.phone || issuer.phone || '',
-          website: s.website || issuer.website || 'www.awenueglobalsoftwaresolutions.in',
-          tax_id: s.tax_id || issuer.tax_id || '',
-          logo_url: s.logo_url || issuer.logo_url || null,
-          signature_url: s.signature_url || issuer.signature_url || null,
+          company_name: issuer.company_name || s.company_name || 'AWENUE Global Software Solutions',
+          address: issuer.address || s.address || '',
+          email: issuer.email || s.email || 'billing@awenueglobalsoftwaresolutions.in',
+          phone: issuer.phone || s.phone || '',
+          website: issuer.website || s.website || 'www.awenueglobalsoftwaresolutions.in',
+          tax_id: issuer.tax_id || s.tax_id || '',
+          logo_url: issuer.logo_url || s.logo_url || null,
+          signature_url: issuer.signature_url || s.signature_url || null,
+          seal_url: issuer.seal_url || s.seal_url || null,
         }
       }
     } catch {
       // ignore
     }
   }
-  const [uploaded, signature] = await Promise.all([loadImage(issuer.logo_url), loadImage(issuer.signature_url)])
+  const snap = invoice.template_snapshot
+  if (snap) issuer = { ...issuer, logo_url: snap.logo_url ?? null, signature_url: snap.signature_url ?? null, seal_url: snap.seal_url ?? null, company_name: snap.company_name || issuer.company_name }
+  const config = options.config || snap?.config || (await activeTemplateConfig())
+  const [uploaded, signature, seal] = await Promise.all([loadImage(issuer.logo_url), loadImage(issuer.signature_url), loadImage(issuer.seal_url)])
   const logo = uploaded ? { ...uploaded, template: false } : await loadDefaultLogo()
   const doc = new jsPDF({ unit: 'pt', format: 'a4', compress: true })
   registerFonts(doc, fontData)
-  renderInvoice(doc, { ...invoice, issuer }, items, { logo, signature })
+  renderInvoice(doc, { ...invoice, issuer, template_config: config }, items, { logo, signature, seal, config })
   doc.setProperties({ title: `Invoice ${invoice.invoice_number}`, subject: `Invoice for ${invoice.bill_to_name}`, creator: 'Awenue Sales OS' })
   return doc
 }
 
 export const invoiceFileName = (invoice) => `Invoice-${String(invoice.invoice_number).replace(/[^A-Za-z0-9-]/g, '')}.pdf`
-export async function invoicePdfBlob(invoice, items) { return (await buildInvoicePdf(invoice, items)).output('blob') }
+export async function invoicePdfBlob(invoice, items, options) { return (await buildInvoicePdf(invoice, items, options)).output('blob') }
 
 export async function downloadInvoicePdf(invoice, items) {
   const doc = await buildInvoicePdf(invoice, items)

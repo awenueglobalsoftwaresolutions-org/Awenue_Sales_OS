@@ -63,3 +63,28 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 *.log
+
+
+
+# Ignore build outputs
+build/
+dist/
+*.log
+
+# Ignore node_modules
+node_modules/
+
+# Ignore environment variables
+.env
+.env.local
+
+# Ignore IDE settings
+.vscode/
+.idea/
+*.swp
+*.swo
+
+APPLY_BILLING_PHASE_2.txt
+APPLY_BILLING_PHASE_3.txt
+APPLY_BILLING_PHASE_4.txt
+APPLY_PHASE_1.txt

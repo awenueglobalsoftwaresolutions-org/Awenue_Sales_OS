@@ -3,7 +3,7 @@ import { Eye, Mail, Plus, Trash2, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { useFetch } from '../../hooks/useFetch'
 import { listContactOptions, listOrganizationOptions } from '../../services/lookups'
-import { getInvoiceSettings, listServicesWithPrices, saveInvoice, sendInvoiceByEmail } from '../../services/invoices'
+import { applyInvoiceExtras, getInvoiceSettings, listServicesWithPrices, saveInvoice, sendInvoiceByEmail } from '../../services/invoices'
 import { calcInvoice, calcLine } from '../../lib/invoiceCalc'
 import { friendlyError } from '../../lib/errors'
 import { invoicePdfBlob } from '../../lib/invoicePdf'
@@ -14,44 +14,13 @@ import { Field } from '../../components/forms/FormParts'
 import Spinner from '../../components/common/Spinner'
 import Modal from '../../components/common/Modal'
 import CustomerPicker from '../../components/invoices/CustomerPicker'
-import LineDescription from '../../components/invoices/LineDescription'
+import InvoiceItemsTable, { blankItem } from '../../components/invoices/InvoiceItemsTable'
 
-const blankLine = () => ({ description: '', quantity: '1', unit_price: '', discount_type: 'percent', discount_value: '0', tax_rate: '0' })
+const blankLine = () => blankItem()
+const isBlankLine = (it) => !String(it.item_title || '').trim() && !String(it.description || '').trim() && String(it.unit_price ?? '').trim() === ''
 const toNum = (v) => (isNaN(Number(v)) || String(v).trim() === '' ? 0 : Number(v))
 const FIELDS = ['bill_to_name', 'bill_to_email', 'bill_to_phone', 'bill_to_address', 'bill_to_tax_id', 'organization_id', 'contact_id', 'lead_id', 'deal_id', 'issue_date', 'due_date', 'currency', 'notes', 'terms', 'payment_instructions']
-const asLine = (i) => ({ description: i.description ?? '', quantity: String(i.quantity ?? 1), unit_price: String(i.unit_price ?? ''), discount_type: i.discount_type || 'percent', discount_value: String(i.discount_value ?? 0), tax_rate: String(i.tax_rate ?? 0) })
-
-function LineItem({ item, index, onChange, onPatch, onRemove, currency, errors, services }) {
-  const calc = calcLine({ quantity: toNum(item.quantity), unit_price: toNum(item.unit_price), discount_type: item.discount_type, discount_value: toNum(item.discount_value), tax_rate: toNum(item.tax_rate) })
-  const f = (k) => (e) => onChange(index, k, e.target.value)
-  const err = (k) => errors[`${index}.${k}`]
-  return (
-    <div className="rounded-lg border border-ink-100 bg-white p-4 shadow-card">
-      <div className="mb-3 flex items-start justify-between gap-2">
-        <span className="mt-2 text-xs font-semibold text-ink-500">Line {index + 1}</span>
-        <button type="button" className="btn-ghost !p-1.5 !text-red-500" onClick={() => onRemove(index)} aria-label={`Remove line ${index + 1}`}><Trash2 className="h-4 w-4" /></button>
-      </div>
-      <div className="grid gap-3 sm:grid-cols-6">
-        <div className="sm:col-span-6">
-          <span className="label">Description</span>
-          <LineDescription value={item.description} onChange={(v) => onChange(index, 'description', v)} onPick={(patch) => onPatch(index, patch)} services={services} currency={currency} />
-          {err('description') && <p className="field-error">{err('description')}</p>}
-        </div>
-        <Field label="Quantity" error={err('quantity')}><input type="number" step="any" min="0.001" className="input" value={item.quantity} onChange={f('quantity')} /></Field>
-        <Field label="Unit price" className="sm:col-span-2" error={err('unit_price')}><input type="number" step="any" min="0" className="input" value={item.unit_price} onChange={f('unit_price')} /></Field>
-        <Field label="Discount type"><select className="input" value={item.discount_type} onChange={f('discount_type')}><option value="percent">%</option><option value="amount">{currency}</option></select></Field>
-        <Field label="Discount"><input type="number" step="any" min="0" className="input" value={item.discount_value} onChange={f('discount_value')} /></Field>
-        <Field label="Tax rate %"><input type="number" step="any" min="0" max="100" className="input" value={item.tax_rate} onChange={f('tax_rate')} /></Field>
-      </div>
-      <div className="mt-3 flex flex-wrap justify-end gap-4 text-sm text-ink-500">
-        <span>Subtotal {fmtMoney(calc.subtotal, currency)}</span>
-        {calc.discount > 0 && <span className="text-emerald-600">−{fmtMoney(calc.discount, currency)}</span>}
-        {calc.tax > 0 && <span>Tax +{fmtMoney(calc.tax, currency)}</span>}
-        <span className="font-semibold text-ink-900">{fmtMoney(calc.total, currency)}</span>
-      </div>
-    </div>
-  )
-}
+const asLine = (i) => ({ item_title: i.item_title ?? '', description: i.description ?? '', quantity: String(i.quantity ?? 1), unit_price: String(i.unit_price ?? ''), discount_type: i.discount_type || 'percent', discount_value: String(i.discount_value ?? 0), tax_rate: String(i.tax_rate ?? 0), service_id: i.service_id ?? null, plan_id: i.plan_id ?? null, catalogue_snapshot: i.catalogue_snapshot ?? null })
 
 // prefill: values copied from the record the invoice is created from (organization, contact, lead or deal)
 export default function InvoiceForm({ initial, prefill, onClose, onSaved }) {
@@ -66,11 +35,12 @@ export default function InvoiceForm({ initial, prefill, onClose, onSaved }) {
     _deal_label: base._deal_label || base.deal?.title || '',
   }))
   const [items, setItems] = useState(() => (base.items?.length ? base.items.map(asLine) : [blankLine()]))
+  const [overall, setOverall] = useState(() => ({ type: base.overall_discount_type || 'amount', value: String(base.overall_discount_value ?? '0') }))
   const [errors, setErrors] = useState({})
   const [saving, setSaving] = useState(false)
   const [preview, setPreview] = useState(null)
   const [previewing, setPreviewing] = useState(false)
-  const calc = calcInvoice(items.map((it) => ({ quantity: toNum(it.quantity), unit_price: toNum(it.unit_price), discount_type: it.discount_type, discount_value: toNum(it.discount_value), tax_rate: toNum(it.tax_rate) })))
+  const calc = calcInvoice(items.filter((it) => !isBlankLine(it)).map((it) => ({ quantity: toNum(it.quantity), unit_price: toNum(it.unit_price), discount_type: it.discount_type, discount_value: toNum(it.discount_value), tax_rate: toNum(it.tax_rate) })), { type: overall.type, value: toNum(overall.value) })
 
   // defaults from Settings (currency, terms, payment details, due date) fill only what is still empty
   useEffect(() => {
@@ -99,14 +69,20 @@ export default function InvoiceForm({ initial, prefill, onClose, onSaved }) {
     if (!inv.issue_date) e.issue_date = 'Required'
     if (!inv.due_date) e.due_date = 'Required'
     if (inv.due_date && inv.issue_date && inv.due_date < inv.issue_date) e.due_date = 'Must be on or after the issue date'
+    if (items.every(isBlankLine)) e.items = 'Add at least one service or product.'
     items.forEach((it, i) => {
-      if (!it.description.trim()) e[`${i}.description`] = 'Required'
-      if (it.unit_price === '' || toNum(it.unit_price) < 0) e[`${i}.unit_price`] = 'Required'
+      if (isBlankLine(it)) return
+      if (!String(it.item_title || it.description || '').trim()) e[`${i}.item_title`] = 'Choose a service or type a name'
+      if (it.unit_price === '' || toNum(it.unit_price) < 0) e[`${i}.unit_price`] = 'Enter the rate'
       if (toNum(it.quantity) <= 0) e[`${i}.quantity`] = 'Must be above 0'
     })
+    const sub = calc.subtotal - calc.discount
+    if (overall.type === 'percent' && (toNum(overall.value) < 0 || toNum(overall.value) > 100)) e.overall = 'Enter a percentage between 0 and 100'
+    if (overall.type === 'amount' && toNum(overall.value) > sub) e.overall = 'The overall discount is more than the invoice amount'
     return e
   }
-  const lines = () => items.map((it) => ({ description: it.description.trim(), quantity: toNum(it.quantity), unit_price: toNum(it.unit_price), discount_type: it.discount_type, discount_value: toNum(it.discount_value), tax_rate: toNum(it.tax_rate) }))
+  const filledItems = () => items.filter((it) => !isBlankLine(it))
+  const lines = () => filledItems().map((it) => ({ item_title: (it.item_title || '').trim() || null, description: it.description.trim(), quantity: toNum(it.quantity), unit_price: toNum(it.unit_price), discount_type: it.discount_type, discount_value: toNum(it.discount_value), tax_rate: toNum(it.tax_rate) }))
 
   const [autoEmail, setAutoEmail] = useState(true)
 
@@ -116,7 +92,9 @@ export default function InvoiceForm({ initial, prefill, onClose, onSaved }) {
     setSaving(true)
     try {
       const payload = Object.fromEntries(FIELDS.map((k) => [k, inv[k]])); payload.id = initial?.id || undefined
+      payload.overall_discount_type = overall.type; payload.overall_discount_value = toNum(overall.value)
       const id = await saveInvoice(payload, lines())
+      await applyInvoiceExtras(id, { type: overall.type, value: toNum(overall.value) }, filledItems().map((it, i) => ({ position: i + 1, item_title: (it.item_title || '').trim() || null, service_id: it.service_id || null, plan_id: it.plan_id || null, catalogue_snapshot: it.catalogue_snapshot || null })))
 
       if (shouldSendEmail && inv.bill_to_email) {
         try {
@@ -134,6 +112,7 @@ export default function InvoiceForm({ initial, prefill, onClose, onSaved }) {
               tax_id: s.tax_id,
               logo_url: s.logo_url,
               signature_url: s.signature_url,
+              seal_url: s.seal_url,
             },
           }
           const blob = await invoicePdfBlob(invoiceData, lines())
@@ -161,8 +140,8 @@ export default function InvoiceForm({ initial, prefill, onClose, onSaved }) {
     setPreviewing(true)
     try {
       const s = settings.data || {}
-      const blob = await invoicePdfBlob({ ...inv, invoice_number: initial?.invoice_number || 'DRAFT', status: 'draft', amount_paid: 0,
-        issuer: { company_name: s.company_name, address: s.address, email: s.email, phone: s.phone, website: s.website, tax_id: s.tax_id, logo_url: s.logo_url, signature_url: s.signature_url } }, lines())
+      const blob = await invoicePdfBlob({ ...inv, overall_discount_type: overall.type, overall_discount_value: toNum(overall.value), invoice_number: initial?.invoice_number || 'DRAFT', status: 'draft', amount_paid: 0,
+        issuer: { company_name: s.company_name, address: s.address, email: s.email, phone: s.phone, website: s.website, tax_id: s.tax_id, logo_url: s.logo_url, signature_url: s.signature_url, seal_url: s.seal_url } }, lines())
       setPreview(URL.createObjectURL(blob))
     } catch (err) { toast.error(friendlyError(err)) } finally { setPreviewing(false) }
   }
@@ -194,22 +173,12 @@ export default function InvoiceForm({ initial, prefill, onClose, onSaved }) {
         <Field label="Due date" error={errors.due_date} required><input type="date" className="input" value={inv.due_date} onChange={setF('due_date')} /></Field>
       </div>
 
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-sm font-semibold">Line items</h2>
-        <button type="button" className="btn-ghost border border-ink-300" onClick={() => setItems((it) => [...it, blankLine()])}><Plus className="h-4 w-4" />Add line</button>
-      </div>
-      <div className="mb-5 space-y-3">
-        {items.map((it, i) => <LineItem key={i} item={it} index={i} onChange={changeItem} onPatch={patchItem} onRemove={removeItem} currency={inv.currency || 'USD'} errors={errors} services={services.data || []} />)}
-        {items.length === 0 && <p className="rounded-lg border border-dashed border-ink-300 p-6 text-center text-sm text-ink-500">No line items yet. Add at least one.</p>}
-      </div>
-
-      <div className="mb-5 flex justify-end">
-        <div className="w-60 space-y-1 text-sm">
-          <div className="flex justify-between"><span className="text-ink-500">Sub total</span><span>{fmtMoney(calc.subtotal, inv.currency || 'USD')}</span></div>
-          {calc.discount > 0 && <div className="flex justify-between"><span className="text-ink-500">Discount</span><span className="text-emerald-600">−{fmtMoney(calc.discount, inv.currency || 'USD')}</span></div>}
-          {calc.taxBreakdown.map((t) => <div key={t.rate} className="flex justify-between"><span className="text-ink-500">Tax ({t.rate}%)</span><span>{fmtMoney(t.amount, inv.currency || 'USD')}</span></div>)}
-          <div className="flex justify-between border-t border-ink-200 pt-1 text-base font-bold"><span>Grand total</span><span>{fmtMoney(calc.total, inv.currency || 'USD')}</span></div>
-        </div>
+      <h2 className="mb-3 text-sm font-semibold">Items</h2>
+      <div className="mb-5">
+        <InvoiceItemsTable items={items} setItems={setItems} errors={errors} currency={inv.currency || 'USD'} overall={overall} setOverall={(patch) => setOverall((o) => ({ ...o, ...patch }))}
+          calc={calc} changeItem={changeItem} patchItem={patchItem} removeItem={removeItem} />
+        {errors.items && <p className="field-error mt-2">{errors.items}</p>}
+        {errors.overall && <p className="field-error mt-2">{errors.overall}</p>}
       </div>
 
       <div className="mb-5 grid gap-4 sm:grid-cols-2">

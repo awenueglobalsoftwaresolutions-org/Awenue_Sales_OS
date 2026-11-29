@@ -263,16 +263,41 @@ export default function InvoiceDetail() {
               <div><p className="text-xs text-ink-500">To</p><p className="font-semibold">{d.bill_to_name}</p>{d.bill_to_address && <p className="text-xs text-ink-500">{d.bill_to_address}</p>}{d.bill_to_email && <p className="text-xs text-ink-500">{d.bill_to_email}</p>}</div>
             </div>
             <table className="w-full text-sm">
-              <thead className="border-b border-ink-100 text-xs font-semibold text-ink-500"><tr><th className="pb-1 text-left">Description</th><th className="pb-1 text-right">Qty</th><th className="pb-1 text-right">Unit</th><th className="pb-1 text-right">Total</th></tr></thead>
+              <thead className="border-b border-ink-100 text-xs font-semibold text-ink-500">
+                <tr>
+                  <th className="pb-2 text-left w-10">No.</th>
+                  <th className="pb-2 text-left">Service / Product Name</th>
+                  <th className="pb-2 text-left">Description</th>
+                  <th className="pb-2 text-right">Rate ({({ INR: '₹', USD: '$', EUR: '€', GBP: '£' })[d.currency] || d.currency || '₹'})</th>
+                </tr>
+              </thead>
               <tbody className="divide-y divide-ink-100">
-                {(d.items || []).map((it) => <tr key={it.id}><td className="py-2">{it.description}</td><td className="py-2 text-right">{it.quantity}</td><td className="py-2 text-right">{fmtMoney(it.unit_price, d.currency)}</td><td className="py-2 text-right font-medium">{fmtMoney(it.line_total, d.currency)}</td></tr>)}
+                {(d.items || []).map((it, idx) => (
+                  <tr key={it.id} className="align-top">
+                    <td className="py-2.5 text-xs text-ink-500">{idx + 1}</td>
+                    <td className="py-2.5 pr-3 font-medium text-ink-900">{it.item_title || it.description}</td>
+                    <td className="py-2.5 pr-3 text-ink-600">
+                      {it.item_title && it.description ? <p>{it.description}</p> : null}
+                      {(Number(it.quantity) !== 1 || Number(it.line_discount) > 0) && (
+                        <p className="mt-0.5 text-[11px] text-ink-400">
+                          {Number(it.quantity) !== 1 ? `${Number(it.quantity)} × ${fmtMoney(it.unit_price, d.currency)} = ${fmtMoney(it.line_subtotal, d.currency)}` : ''}
+                          {Number(it.quantity) !== 1 && Number(it.line_discount) > 0 ? ' · ' : ''}
+                          {Number(it.line_discount) > 0 ? `Discount −${fmtMoney(it.line_discount, d.currency)}` : ''}
+                        </p>
+                      )}
+                    </td>
+                    <td className="py-2.5 text-right font-medium text-ink-900">{fmtMoney(it.unit_price, d.currency)}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
-            <div className="mt-4 flex justify-end"><div className="w-64 space-y-1.5 text-sm">
+            <div className="mt-4 flex justify-end"><div className="w-72 space-y-1.5 text-sm">
               <div className="flex justify-between"><span className="text-ink-500">Subtotal</span><span>{fmtMoney(d.subtotal, d.currency)}</span></div>
-              {Number(d.discount_total) > 0 && <div className="flex justify-between"><span className="text-ink-500">Discount</span><span className="text-emerald-600">−{fmtMoney(d.discount_total, d.currency)}</span></div>}
-              {Number(d.tax_total) > 0 && <div className="flex justify-between"><span className="text-ink-500">Tax</span><span>{fmtMoney(d.tax_total, d.currency)}</span></div>}
-              <div className="flex justify-between border-t border-ink-200 pt-1 font-bold"><span>Total</span><span>{fmtMoney(d.total, d.currency)}</span></div>
+              {Number(d.discount_total) > 0 && <div className="flex justify-between"><span className="text-ink-500">Item-level discounts</span><span className="text-emerald-600">−{fmtMoney(d.discount_total, d.currency)}</span></div>}
+              {Number(d.overall_discount_amount) > 0 && <div className="flex justify-between"><span className="text-ink-500">Overall discount{d.overall_discount_type === 'percent' ? ` (${Number(d.overall_discount_value)}%)` : ''}</span><span className="text-emerald-600">−{fmtMoney(d.overall_discount_amount, d.currency)}</span></div>}
+              <div className="flex justify-between"><span className="text-ink-500">Taxable amount</span><span>{fmtMoney(Number(d.taxable_total) || (Number(d.subtotal) - Number(d.discount_total || 0) - Number(d.overall_discount_amount || 0)), d.currency)}</span></div>
+              <div className="flex justify-between"><span className="text-ink-500">Applicable taxes</span><span>{fmtMoney(d.tax_total, d.currency)}</span></div>
+              <div className="flex justify-between border-t border-ink-200 pt-1.5 font-bold"><span>Grand total</span><span>{fmtMoney(d.total, d.currency)}</span></div>
               {Number(d.amount_paid) > 0 && <div className="flex justify-between"><span className="text-ink-500">Paid</span><span className="text-emerald-600">−{fmtMoney(d.amount_paid, d.currency)}</span></div>}
               {Number(d.balance) > 0 && <div className="flex justify-between font-semibold text-amber-600"><span>Balance due</span><span>{fmtMoney(d.balance, d.currency)}</span></div>}
             </div></div>
@@ -399,7 +424,7 @@ export default function InvoiceDetail() {
 
       {can('communications.view') && <RecordEmails column="invoice_id" id={id} title="Invoice emails" composeLabel="Send invoice by email" includeInvoice initial={invoiceEmailDefaults(d)} context={{ invoice: d, organization: d.organization, contact: d.contact }} />}
       <Modal open={Boolean(preview)} title={`Preview · ${d.invoice_number}`} onClose={closePreview} size="lg">{preview && <iframe title="Invoice preview" src={preview} className="h-[75vh] w-full rounded-lg border border-ink-100" />}</Modal>
-      {editing && <Modal open title="Edit invoice" onClose={() => setEditing(false)} size="lg"><InvoiceForm initial={{ ...d, items: d.items || [] }} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); refresh() }} /></Modal>}
+      {editing && <Modal open title="Edit invoice" onClose={() => setEditing(false)} size="xl"><InvoiceForm initial={{ ...d, items: d.items || [] }} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); refresh() }} /></Modal>}
       {addingPayment && <AddPaymentModal invoice={d} onClose={() => setAddingPayment(false)} onDone={() => { setAddingPayment(false); refresh() }} />}
       {cancelling && <CancelModal invoice={d} onClose={() => setCancelling(false)} onDone={() => { setCancelling(false); refresh() }} />}
       <ConfirmDialog open={deleting} title="Delete draft invoice?" message={`${d.invoice_number} will be permanently deleted.`} confirmLabel="Delete"

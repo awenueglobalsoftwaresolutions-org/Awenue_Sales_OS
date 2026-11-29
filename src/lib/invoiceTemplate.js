@@ -1,6 +1,7 @@
 // The invoice PDF layout. It reproduces the "black and white minimalist" design (A4, Poppins + Public Sans, black table header
 // and grand-total bar) and is plain drawing code with no browser APIs, so it can be rendered and tested in Node as well.
 import { calcInvoice, effectiveStatus } from './invoiceCalc.js'
+import { resolveTemplateConfig, SIZE_SCALE } from './templateConfig.js'
 
 export const FONT_FILES = [
   ['Poppins-Regular.ttf', 'Poppins', 'normal'], ['Poppins-Bold.ttf', 'Poppins', 'bold'],
@@ -35,7 +36,8 @@ const STATUS_TAG = { draft: 'DRAFT', partially_paid: 'PARTIALLY PAID', paid: 'PA
 export function renderInvoice(doc, invoice, items, assets = {}) {
   const issuer = invoice.issuer || {}
   const cur = invoice.currency || 'USD'
-  const calc = calcInvoice(items)
+  const cfg = resolveTemplateConfig(assets.config || invoice.template_config)
+  const calc = calcInvoice(items, { type: invoice.overall_discount_type || 'amount', value: Number(invoice.overall_discount_value) || 0 })
   const W = doc.internal.pageSize.getWidth()
   const text = (str, x, y, { font = 'Poppins', style = 'normal', size = 10, color = INK, track = 0, align = 'left' } = {}) => {
     doc.setFont(font, style); doc.setFontSize(size); doc.setTextColor(...color)
@@ -49,6 +51,7 @@ export function renderInvoice(doc, invoice, items, assets = {}) {
 
   // ----- footer (on every page) -----
   const footer = () => {
+    if (!cfg.footer.visible) return
     rule(60.6, 536.1, FOOT_TOP); rule(60.8, 536.3, FOOT_BOTTOM)
     const site = (issuer.website || '').replace(/^https?:\/\//i, '').replace(/\/$/, '')
     const parts = [issuer.phone, issuer.email, site].filter(Boolean)
@@ -98,14 +101,34 @@ export function renderInvoice(doc, invoice, items, assets = {}) {
   const newPage = () => { doc.addPage(); footer(); text(invoice.invoice_number || '', 60.4, 44, { style: 'bold', size: 12, track: EM_TRACK }); text(`Page ${doc.getNumberOfPages()}`, 532.1, 44, { size: 9, color: MUTED, align: 'right' }) }
 
   // ----- page one header -----
-  if (assets.logo) {
-    const l = assets.logo
-    if (l.template) doc.addImage(l.data, l.format, 43.2, 18, 248.2, 124.1)
-    else { const s = Math.min(220 / l.w, 64 / l.h); doc.addImage(l.data, l.format, X0, 76 - (l.h * s) / 2, l.w * s, l.h * s) }
-  }
-  text('INVOICE', 532.1, 92.1, { font: 'PoppinsXB', size: 35.8, track: 0.041, align: 'right' })
+  const hl = cfg.header_layout || 'split'
   const status = effectiveStatus(invoice)
-  if (STATUS_TAG[status]) text(STATUS_TAG[status], 532.1, 114, { style: 'bold', size: 10, track: 0.1, color: status === 'cancelled' || status === 'overdue' ? [190, 30, 30] : RULE, align: 'right' })
+  if (hl === 'centered') {
+    if (assets.logo && cfg.logo.visible) {
+      const l = assets.logo, f = SIZE_SCALE[cfg.logo.size]
+      const w = l.template ? 180 * f : Math.min(180 / l.w, 56 / l.h) * f * l.w
+      const h = l.template ? 90 * f : Math.min(180 / l.w, 56 / l.h) * f * l.h
+      doc.addImage(l.data, l.format, (W - w) / 2, 16, w, h)
+    }
+    text(cfg.title, W / 2, 118, { font: 'PoppinsXB', size: 28, track: 0.041, align: 'center' })
+    if (STATUS_TAG[status]) text(STATUS_TAG[status], W / 2, 136, { style: 'bold', size: 10, track: 0.1, color: status === 'cancelled' || status === 'overdue' ? [190, 30, 30] : RULE, align: 'center' })
+  } else if (hl === 'reversed') {
+    text(cfg.title, X0, 92.1, { font: 'PoppinsXB', size: 35.8, track: 0.041, align: 'left' })
+    if (STATUS_TAG[status]) text(STATUS_TAG[status], X0, 114, { style: 'bold', size: 10, track: 0.1, color: status === 'cancelled' || status === 'overdue' ? [190, 30, 30] : RULE, align: 'left' })
+    if (assets.logo && cfg.logo.visible) {
+      const l = assets.logo, f = SIZE_SCALE[cfg.logo.size]
+      if (l.template) doc.addImage(l.data, l.format, X1 - 248.2 * f + 17, 18, 248.2 * f, 124.1 * f)
+      else { const s = Math.min(220 / l.w, 64 / l.h) * f; doc.addImage(l.data, l.format, X1 - l.w * s, 76 - (l.h * s) / 2, l.w * s, l.h * s) }
+    }
+  } else {
+    if (assets.logo && cfg.logo.visible) {
+      const l = assets.logo, f = SIZE_SCALE[cfg.logo.size]
+      if (l.template) doc.addImage(l.data, l.format, 43.2, 18, 248.2 * f, 124.1 * f)
+      else { const s = Math.min(220 / l.w, 64 / l.h) * f; doc.addImage(l.data, l.format, X0, 76 - (l.h * s) / 2, l.w * s, l.h * s) }
+    }
+    text(cfg.title, 532.1, 92.1, { font: 'PoppinsXB', size: 35.8, track: 0.041, align: 'right' })
+    if (STATUS_TAG[status]) text(STATUS_TAG[status], 532.1, 114, { style: 'bold', size: 10, track: 0.1, color: status === 'cancelled' || status === 'overdue' ? [190, 30, 30] : RULE, align: 'right' })
+  }
 
   text(invoice.invoice_number || '', 60.4, 159.8, { style: 'bold', size: 12, track: EM_TRACK })
   const meta = (label, value, y) => { const w = text(label, 60.4, y, { style: 'bold' }); text(value, 60.4 + w + 2.5, y) }
@@ -115,57 +138,69 @@ export function renderInvoice(doc, invoice, items, assets = {}) {
   // ----- from / bill to -----
   const block = (x, heading, name, lines, width) => {
     text(heading, x, 227.0, { style: 'bold', size: 12, track: EM_TRACK })
-    text(name || '', x, 242.9, { style: 'bold' })
-    const out = lines.flatMap((l) => wrap(l, width)); out.forEach((l, i) => text(l, x, 258.6 + i * 15.75)); return 242.9 + (out.length ? 15.7 + (out.length - 1) * 15.75 : 0)
+    const nameLines = wrap(name || '', width, 10, 'Poppins', 'bold')
+    let cy = 242.9
+    nameLines.forEach((l) => { text(l, x, cy, { style: 'bold' }); cy += 15.0 })
+    const out = lines.flatMap((l) => wrap(l, width))
+    out.forEach((l) => { text(l, x, cy); cy += 15.75 })
+    return cy
   }
-  const fromEnd = block(X0, 'FROM:', issuer.company_name, [issuer.address, issuer.tax_id && `Tax ID: ${issuer.tax_id}`].filter(Boolean), 225)
-  const toEnd = block(COL_RIGHT, 'BILL TO:', invoice.bill_to_name, [invoice.bill_to_address, invoice.bill_to_email, invoice.bill_to_phone, invoice.bill_to_tax_id && `Tax ID: ${invoice.bill_to_tax_id}`].filter(Boolean), 232)
-  let tableTop = Math.max(304.8, Math.max(fromEnd, toEnd) + 29.8)
+  const fromEnd = block(X0, 'FROM:', issuer.company_name, [issuer.address, issuer.tax_id && `${cfg.tax_label}: ${issuer.tax_id}`].filter(Boolean), 225)
+  const toEnd = block(COL_RIGHT, 'BILL TO:', invoice.bill_to_name, [invoice.bill_to_address, ...(cfg.client.show_contact ? [invoice.bill_to_email, invoice.bill_to_phone] : []), invoice.bill_to_tax_id && `${cfg.tax_label}: ${invoice.bill_to_tax_id}`].filter(Boolean), 232)
+  let tableTop = Math.max(304.8, Math.max(fromEnd, toEnd) + 24)
   footer()
 
   // ----- items table -----
+  // Four columns: No. | Service / Product | Description | Rate. Quantity and the line amount go under the description when needed.
+  const COLS = { no: 66.1, svc: 110.5, desc: 262.5, rate: 526.1, svcW: 146, descW: 162 }
   const tableHeader = (top) => {
     doc.setFillColor(...INK); doc.rect(X0, top, X1 - X0, BAR_H, 'F')
-    const o = { style: 'bold', size: 12, track: EM_TRACK, color: [255, 255, 255] }, by = top + 17.7
-    text('ITEM DESCRIPTION', DESC, by, o); text('QTY', COL_RIGHT, by, o); text('PRICE', PRICE, by, o); text('TOTAL', TOTAL, by, o)
+    const o = { style: 'bold', size: 10.5, track: EM_TRACK, color: [255, 255, 255] }, by = top + 17.7
+    text('NO.', COLS.no, by, o); text('SERVICE / PRODUCT', COLS.svc, by, o); text('DESCRIPTION', COLS.desc, by, o); text('RATE', COLS.rate, by, { ...o, align: 'right' })
     return top + BAR_H
   }
+  if (tableTop + BAR_H + ROW_H > LIMIT) { newPage(); tableTop = TOP_NEXT }
   let y = tableHeader(tableTop)
   items.forEach((it, i) => {
     const c = calc.lines[i]
-    const desc = wrap(it.description, 205)
-    // Tax is shown once, in the totals block (per rate). Only a discount needs a note under its line.
-    const notes = Number(it.discount_value) > 0 ? `Discount ${it.discount_type === 'percent' ? `${parseFloat(Number(it.discount_value))}%` : money(it.discount_value, cur)} (−${money(c.discount, cur)})` : ''
-    const contentH = desc.length * 13 + (notes ? 11 : 0)
+    const title = wrap(it.item_title || it.description, COLS.svcW, 10, 'Poppins', 'bold')
+    const desc = it.item_title && it.description ? wrap(it.description, COLS.descW) : []
+    const extra = []
+    if (Number(it.quantity) !== 1) extra.push(`${qtyText(it.quantity)} × ${money(it.unit_price, cur)} = ${money(c.subtotal, cur)}`)
+    if (Number(it.discount_value) > 0) extra.push(`Discount ${it.discount_type === 'percent' ? `${parseFloat(Number(it.discount_value))}%` : money(it.discount_value, cur)} (−${money(c.discount, cur)})`)
+    const lines = Math.max(title.length, desc.length + extra.length, 1)
+    const contentH = lines * 13
     const last = i === items.length - 1
-    const rowH = Math.max(ROW_H, contentH + 20.4) + (last ? 0.6 : 0)   // the design's last row is a hair taller
+    const rowH = Math.max(ROW_H, contentH + 20.4) + (last ? 0.6 : 0)
     if (y + rowH > LIMIT) { newPage(); y = tableHeader(TOP_NEXT) }
     const base = y + (rowH - contentH) / 2 + 9.2 + (last ? 0.3 : 0)
-    desc.forEach((l, k) => text(l, DESC, base + k * 13))
-    if (notes) text(notes, DESC, base + desc.length * 13 + 1, { size: 7.5, color: MUTED })
-    text(qtyText(it.quantity), QTY, base); text(money(it.unit_price, cur), PRICE, base); text(money(c.subtotal, cur), TOTAL, base)
+    text(String(i + 1), COLS.no, base)
+    title.forEach((l, k) => text(l, COLS.svc, base + k * 13, { style: 'bold', size: 10 }))
+    desc.forEach((l, k) => text(l, COLS.desc, base + k * 13))
+    extra.forEach((l, k) => text(l, COLS.desc, base + (desc.length + k) * 13, { size: 7.5, color: MUTED }))
+    text(money(it.unit_price, cur), COLS.rate, base, { align: 'right' })
     y += rowH; rule(X0 + 0.3, X1 - 0.4, y)
   })
 
   // ----- totals -----
   const rows = [['SUB TOTAL', money(calc.subtotal, cur, true)]]
-  if (calc.discount > 0) rows.push(['DISCOUNT', money(-calc.discount, cur, true)])
+  if (calc.discount > 0) rows.push(['ITEM DISCOUNTS', money(-calc.discount, cur, true)])
+  if (calc.overall > 0) rows.push([`OVERALL DISCOUNT${invoice.overall_discount_type === 'percent' ? ` (${parseFloat(Number(invoice.overall_discount_value))}%)` : ''}`, money(-calc.overall, cur, true)])
+  if (calc.discount > 0 || calc.overall > 0) rows.push(['TAXABLE AMOUNT', money(calc.taxable, cur, true)])
   calc.taxBreakdown.forEach((t) => rows.push([`TAX (${parseFloat(t.rate)}%)`, money(t.amount, cur, true)]))
   const paid = Number(invoice.amount_paid) || 0
   const after = paid > 0 ? [['AMOUNT PAID', money(-paid, cur, true)], ['BALANCE DUE', money(calc.total - paid, cur, true)]] : []
   const totalsH = rows.length * SUM_H + BAR_H + after.length * SUM_H
 
-  // payment info, notes, terms (measured first so the page break is decided before drawing)
-  const terms = String(invoice.terms || '').split('\n').map((t) => t.replace(/^\s*[-•*]\s*/, '').trim()).filter(Boolean)
-  const paymentLines = invoice.payment_instructions ? wrap(invoice.payment_instructions, 225) : []
+  // payment info, notes, terms
+  const terms = !cfg.terms.visible ? [] : String(invoice.terms || '').split('\n').map((t) => t.replace(/^\s*[-•*]\s*/, '').trim()).filter(Boolean)
+  const paymentLines = cfg.payment.visible && invoice.payment_instructions ? wrap(invoice.payment_instructions, 225) : []
   const noteLines = invoice.notes ? wrap(invoice.notes, 225) : []
   const termLines = terms.map((t) => wrap(t, 202))
   const sections = []
-  if (paymentLines.length) sections.push({ title: 'PAYMENT INFO:', lines: paymentLines, first: 13.2, pitch: 13.5 })
+  if (paymentLines.length) sections.push({ title: 'PAYMENT INFO:', lines: paymentLines, first: 14.5, pitch: 13.5 })
   if (noteLines.length) sections.push({ title: 'Notes:', lines: noteLines, first: 15.7, pitch: 13.5 })
   if (termLines.length) sections.push({ title: 'Terms and conditions:', bullets: termLines, first: 15.7, pitch: 15 })
-  const measure = () => { let cy = 14.3, last = cy; sections.forEach((s) => { const n = s.bullets ? s.bullets.reduce((a, b) => a + b.length, 0) : s.lines.length; last = cy + s.first + (n - 1) * s.pitch; cy = last + 41.8 }); return sections.length ? last + 5 : 0 }
-  const infoH = Math.max(measure(), assets.signature ? 160 : 0)
 
   if (y + totalsH > LIMIT) { newPage(); y = TOP_NEXT }
   rows.forEach(([label, value]) => { text(label, LABEL, y + 20.7, { style: 'bold', track: EM_TRACK }); text(value, TOTAL, y + 20.7); y += SUM_H; rule(298.7, 536.1, y) })
@@ -175,19 +210,105 @@ export function renderInvoice(doc, invoice, items, assets = {}) {
   y += 0.4 + BAR_H
   after.forEach(([label, value], i) => { text(label, LABEL, y + 20.7, { style: 'bold', track: EM_TRACK }); text(value, TOTAL, y + 20.7, i === 1 ? { style: 'bold' } : {}); y += SUM_H; rule(298.7, 536.1, y) })
 
-  if (infoH > 0) {
-    if (y + infoH > LIMIT) { newPage(); y = TOP_NEXT - 14 }
-    let cy = y + 14.3
-    sections.forEach((s) => {
-      text(s.title, X0, cy, { style: 'bold', size: 12 })
-      let b = cy + s.first, last = b
-      if (s.bullets) s.bullets.forEach((lines) => { doc.setFillColor(...INK); doc.circle(66.1, b - 3.7, 2.0, 'F'); lines.forEach((l, k) => { text(l, 77.3, b); last = b; b += s.pitch }) })
-      else s.lines.forEach((l) => { text(l, X0, b); last = b; b += s.pitch })
-      cy = last + 41.8
-    })
-    if (assets.signature) {
-      const g = assets.signature, box = { x: 318, y: y + 28, w: 200, h: 128 }, sc = Math.min(box.w / g.w, box.h / g.h)
-      doc.addImage(g.data, g.format, box.x + (box.w - g.w * sc) / 2, box.y + (box.h - g.h * sc) / 2, g.w * sc, g.h * sc)
+  const sigOn = Boolean(assets.signature && cfg.signature.visible)
+  const sealOn = Boolean(assets.seal && cfg.seal.visible)
+  const f = SIZE_SCALE[cfg.signature.size]
+  const sigBoxH = sigOn || sealOn ? Math.max(128 * f, sealOn ? 96 * SIZE_SCALE[cfg.seal.size] : 0) : 0
+
+  if (sections.length || sigOn || sealOn) {
+    const startPage = doc.getNumberOfPages()
+    const startY = y + 16
+    let cy = startY
+    if (sections.length) {
+      // Ensure at least the first section heading + first line fit on current page
+      if (cy + sections[0].first + sections[0].pitch > LIMIT) {
+        newPage()
+        cy = TOP_NEXT
+      }
+      sections.forEach((s) => {
+        if (cy + s.first + s.pitch > LIMIT) { newPage(); cy = TOP_NEXT }
+        text(s.title, X0, cy, { style: 'bold', size: 12 })
+        let b = cy + s.first
+        if (s.bullets) {
+          s.bullets.forEach((lines) => {
+            const bulletH = lines.length * s.pitch
+            if (b + bulletH - s.pitch > LIMIT && bulletH <= LIMIT - TOP_NEXT - s.first) {
+              newPage()
+              cy = TOP_NEXT
+              text(`${s.title} (cont.)`, X0, cy, { style: 'bold', size: 11, color: MUTED })
+              b = cy + s.first
+            } else if (b > LIMIT) {
+              newPage()
+              cy = TOP_NEXT
+              text(`${s.title} (cont.)`, X0, cy, { style: 'bold', size: 11, color: MUTED })
+              b = cy + s.first
+            }
+            doc.setFillColor(...INK); doc.circle(66.1, b - 3.7, 2.0, 'F')
+            lines.forEach((l) => {
+              if (b > LIMIT) {
+                newPage()
+                cy = TOP_NEXT
+                text(`${s.title} (cont.)`, X0, cy, { style: 'bold', size: 11, color: MUTED })
+                b = cy + s.first
+              }
+              text(l, 77.3, b)
+              b += s.pitch
+            })
+          })
+        } else {
+          s.lines.forEach((l) => {
+            if (b > LIMIT) {
+              newPage()
+              cy = TOP_NEXT
+              text(`${s.title} (cont.)`, X0, cy, { style: 'bold', size: 11, color: MUTED })
+              b = cy + s.first
+            }
+            text(l, X0, b)
+            b += s.pitch
+          })
+        }
+        cy = b + 24
+      })
+    }
+
+    if (sigOn || sealOn) {
+      // Place signature/seal on the right side opposite the info block if it stayed on the same page and fits;
+      // otherwise place it cleanly at the end of the document without overlapping text or footer.
+      const endPage = doc.getNumberOfPages()
+      let sigTop
+      if (endPage === startPage && startY + 12 + sigBoxH <= LIMIT) {
+        sigTop = startY + 12
+      } else {
+        sigTop = cy - 10
+        if (sigTop + sigBoxH > LIMIT) {
+          newPage()
+          sigTop = TOP_NEXT
+        }
+      }
+      // Keep signature & seal inside the right-hand column [305..536] so they never overlap left-column text [60..285]
+      const beside = sigOn && sealOn && cfg.seal.placement === 'beside'
+      const box = beside
+        ? { x: 392, y: sigTop, w: Math.min(144, 180 * f), h: 120 * f }
+        : { x: 318, y: sigTop, w: 200 * f, h: 128 * f }
+      if (sigOn) {
+        const g = assets.signature, sc = Math.min(box.w / g.w, box.h / g.h)
+        doc.addImage(g.data, g.format, box.x + (box.w - g.w * sc) / 2, box.y + (box.h - g.h * sc) / 2, g.w * sc, g.h * sc)
+      }
+      if (sealOn) {
+        const sg = assets.seal
+        const maxSw = beside ? 82 * SIZE_SCALE[cfg.seal.size] : 96 * SIZE_SCALE[cfg.seal.size]
+        const sw = Math.min(maxSw, beside ? 84 : 116)
+        const sh = sw * sg.h / sg.w
+        const cx = cfg.seal.placement === 'bottom_left'
+          ? X0 + sw / 2
+          : sigOn && cfg.seal.placement === 'signature'
+            ? box.x + box.w * 0.52
+            : beside
+              ? box.x - sw / 2 - 8
+              : box.x + box.w / 2
+        const sealY = cfg.seal.placement === 'bottom_left' ? Math.max(cy, box.y + box.h * 0.5) : box.y + box.h * 0.5
+        doc.addImage(sg.data, sg.format, cx - sw / 2, Math.min(sealY - sh / 2, LIMIT - sh - 4), sw, sh)
+      }
     }
   }
   return doc

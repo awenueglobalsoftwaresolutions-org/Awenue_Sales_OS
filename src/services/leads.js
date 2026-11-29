@@ -124,3 +124,14 @@ export async function getLeadMetrics() {
     followups: followups.count ?? 0,
   }
 }
+
+// Lead overview numbers, calculated in the database from the records the signed-in person may see.
+export async function getLeadOverview(f = {}) {
+  const { data, error } = await supabase.rpc('lead_overview', {
+    p_from: f.from || null, p_to: f.to || null, p_source: f.source || null, p_industry: f.industry || null,
+    p_city: f.city || null, p_country: f.country || null, p_assigned: f.assigned || null,
+    p_status: f.status || null, p_priority: f.priority || null, p_size: f.size || null,
+  })
+  if (error) throw error
+  return data
+}

@@ -7,12 +7,12 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test:db": "node --test supabase/tests/rbac.test.mjs supabase/tests/audit.test.mjs supabase/tests/invoices.test.mjs supabase/tests/email.test.mjs supabase/tests/dashboard.test.mjs supabase/tests/enterprise_access_control.test.mjs supabase/tests/email_notification_logs.test.mjs",
-    "test:worker": "node --test worker/test/users.test.mjs worker/test/auth.test.mjs worker/test/email.test.mjs worker/test/cors.test.mjs",
+    "test:db": "node --test supabase/tests/migrations.test.mjs supabase/tests/access_control.test.mjs supabase/tests/enterprise_access_control.test.mjs supabase/tests/email_notification_logs.test.mjs supabase/tests/service_catalogue.test.mjs supabase/tests/invoice_entry.test.mjs supabase/tests/invoice_templates.test.mjs",
+    "test:worker": "node --test worker/test/cors.test.mjs worker/test/guards.test.mjs",
     "test": "npm run test:db && npm run test:worker && npm run test:pdf && npm run test:email",
-    "test:pdf": "node --test scripts/invoice-template.test.mjs scripts/invoice-browser-path.test.mjs",
+    "test:pdf": "node --test scripts/invoice-format.test.mjs",
     "sample:invoice": "node scripts/render-invoice-sample.mjs invoice-sample.pdf",
-    "test:email": "node --test scripts/email-template.test.mjs scripts/resend-email.test.mjs"
+    "test:email": "node --test scripts/email-template.test.mjs scripts/email-templates.test.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",
@@ -33,7 +33,7 @@
     "zod": "^3.23.8"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.5.16",
+    "@electric-sql/pglite": "^0.5.17",
     "@vitejs/plugin-react": "^4.3.1",
     "autoprefixer": "^10.4.20",
     "postcss": "^8.4.45",

@@ -33,6 +33,36 @@ export const addService = (name, sortOrder, profile) =>
 export const updateService = (id, patch) => mustAffect(supabase.from('services').update(patch).eq('id', id))
 export const setServiceActive = (id, is_active) => mustAffect(supabase.from('services').update({ is_active }).eq('id', id))
 
+// ---- centralized service catalogue ----
+export const listCatalogueServices = (includePrivate = false) => includePrivate
+  ? rows(supabase.from('services').select('*').order('kind').order('name'))
+  : rows(supabase.from('service_catalogue_public').select('*').order('kind').order('name'))
+export const saveCatalogueService = (values, id, workspaceId, userId) => {
+  const row = { ...clean(values), updated_by: userId, updated_at: new Date().toISOString() }
+  return id
+    ? mustAffect(supabase.from('services').update(row).eq('id', id))
+    : supabase.from('services').insert({ ...row, workspace_id: workspaceId }).then(ok)
+}
+export const listServiceProviders = (includePrivate = false) => includePrivate
+  ? rows(supabase.from('service_providers').select('*').order('name'))
+  : rows(supabase.from('service_provider_catalogue').select('*').order('name'))
+export const saveServiceProvider = (values, id, workspaceId) => id
+  ? mustAffect(supabase.from('service_providers').update(clean(Object.fromEntries(['name', 'website', 'notes', 'is_active'].map((k) => [k, values[k]])))).eq('id', id))
+  : supabase.from('service_providers').insert({ ...clean(Object.fromEntries(['name', 'website', 'notes', 'is_active'].map((k) => [k, values[k]]))), workspace_id: workspaceId }).then(ok)
+export const listServicePlans = (includePrivate = false) => includePrivate
+  ? rows(supabase.from('service_plans').select('*, provider:service_providers(id,name), service:services(id,name,short_description,kind)').order('created_at', { ascending: false }))
+  : rows(supabase.from('service_plan_catalogue').select('*').order('service_name').order('plan_name'))
+export const saveServicePlan = (values, id, workspaceId, userId) => {
+  const { mark_verified_today, ...fields } = values
+  const keys = ['service_id', 'provider_id', 'plan_name', 'pricing_page_url', 'pricing_model', 'currency', 'procurement_cost', 'selling_price', 'one_time_setup_charge', 'recurring_charge', 'billing_cycle', 'usage_notes', 'tax_rate', 'source_url', 'verification_status', 'verified_by', 'last_verified_at', 'internal_notes', 'is_active']
+  const row = { ...clean(Object.fromEntries(keys.map((k) => [k, fields[k]]))) }
+  if (mark_verified_today) Object.assign(row, { verification_status: 'verified', verified_by: userId, last_verified_at: new Date().toISOString() })
+  return id
+    ? mustAffect(supabase.from('service_plans').update(row).eq('id', id))
+    : supabase.from('service_plans').insert({ ...row, workspace_id: workspaceId }).then(ok)
+}
+export const listServicePriceHistory = () => rows(supabase.from('service_price_history').select('*, service:services(name), plan:service_plans(plan_name), actor:profiles!service_price_history_changed_by_fkey(full_name)').order('changed_at', { ascending: false }).limit(200))
+
 // ---- users ----
 export const listUsers = async () => {
   const res = await supabase.from('profiles').select('id,full_name,email,role,is_active,created_at,avatar_url,job_title,department,phone,manager_id,is_permanent,allowed_modules,allowed_services,record_scope,export_allowed').order('created_at')

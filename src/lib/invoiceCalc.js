@@ -15,14 +15,32 @@ export function calcLine({ quantity, unit_price, discount_type = 'percent', disc
            _c: { subtotal, discount, tax } }
 }
 
-export function calcInvoice(items) {
-  let s = 0n, d = 0n, x = 0n
-  const lines = items.map((it) => { const l = calcLine(it); s += l._c.subtotal; d += l._c.discount; x += l._c.tax; return l })
+// overall: { type: 'percent' | 'amount', value } applies to the whole invoice, after line discounts.
+// It is shared across lines in proportion to each line's net amount; the last line takes the remainder.
+// Tax is charged on each line after its share. The database (migration 0025) uses the same integer-cent rules.
+export function calcInvoice(items, overall = null) {
+  const base = items.map((it) => calcLine(it))
+  const net = base.reduce((n, l) => n + (l._c.subtotal - l._c.discount), 0n)
+  let d = 0n
+  if (overall && Number(overall.value) > 0) {
+    d = overall.type === 'percent' ? roundDiv(net * big(overall.value, 2), 10000n) : (big(overall.value, 2) < net ? big(overall.value, 2) : net)
+  }
+  let running = 0n
+  const lines = base.map((l, i) => {
+    const lineNet = l._c.subtotal - l._c.discount
+    const alloc = i === base.length - 1 ? d - running : (net === 0n ? 0n : roundDiv(d * lineNet, net))
+    running += alloc
+    const tax = roundDiv((lineNet - alloc) * big(items[i].tax_rate, 2), 10000n)
+    return { ...l, overall: toNumber(alloc), tax: toNumber(tax), total: toNumber(lineNet - alloc + tax), _c: { ...l._c, overall: alloc, tax } }
+  })
+  let s = 0n, dd = 0n, x = 0n
+  lines.forEach((l) => { s += l._c.subtotal; dd += l._c.discount; x += l._c.tax })
   // tax broken down by rate, for the PDF
   const byRate = new Map()
   items.forEach((it, i) => { const r = Number(it.tax_rate || 0); if (r > 0) byRate.set(r, (byRate.get(r) || 0n) + lines[i]._c.tax) })
   return {
-    lines, subtotal: toNumber(s), discount: toNumber(d), tax: toNumber(x), total: toNumber(s - d + x),
+    lines, subtotal: toNumber(s), discount: toNumber(dd), overall: toNumber(d), taxable: toNumber(s - dd - d), tax: toNumber(x),
+    total: toNumber(s - dd - d + x),
     taxBreakdown: [...byRate.entries()].sort((a, b) => a[0] - b[0]).map(([rate, cents]) => ({ rate, amount: toNumber(cents) })),
   }
 }

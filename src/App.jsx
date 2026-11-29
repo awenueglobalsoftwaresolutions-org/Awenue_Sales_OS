@@ -25,6 +25,7 @@ const ActivitiesPage = lazy(() => import('./pages/Activities/ActivitiesPage'))
 const SettingsPage = lazy(() => import('./pages/Settings/SettingsPage'))
 const ReportsPage = lazy(() => import('./pages/Reports/ReportsPage'))
 const InvoicesPage = lazy(() => import('./pages/Invoices/InvoicesPage'))
+const ServicesPage = lazy(() => import('./pages/Services/ServicesPage'))
 const InvoiceDetail = lazy(() => import('./pages/Invoices/InvoiceDetail'))
 const ProjectsPage = lazy(() => import('./pages/Projects/ProjectsPage'))
 const ProjectDetail = lazy(() => import('./pages/Projects/ProjectDetail'))
@@ -58,6 +59,7 @@ export default function App() {
             <Route path="activities" element={guarded('activities.view', <ActivitiesPage />)} />
             <Route path="reports" element={guarded('reports.view', <ReportsPage />)} />
             <Route path="invoices" element={guarded('invoices.view', <InvoicesPage />)} />
+            <Route path="services" element={guarded('services.view', <ServicesPage />)} />
             <Route path="invoices/:id" element={guarded('invoices.view', <InvoiceDetail />)} />
             <Route path="projects" element={guarded('projects.view', <ProjectsPage />)} />
             <Route path="projects/:id" element={guarded('projects.view', <ProjectDetail />)} />

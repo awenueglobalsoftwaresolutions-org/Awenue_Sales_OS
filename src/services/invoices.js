@@ -38,6 +38,7 @@ export async function getInvoice(id) {
         tax_id: s.tax_id || data.issuer?.tax_id || '',
         logo_url: s.logo_url || data.issuer?.logo_url || null,
         signature_url: s.signature_url || data.issuer?.signature_url || null,
+        seal_url: s.seal_url || data.issuer?.seal_url || null,
       }
       if (!data.payment_instructions && s.payment_instructions) {
         data.payment_instructions = s.payment_instructions
@@ -221,4 +222,16 @@ export async function customerToInvoice(s) {
   }
   const l = s.lead
   return { bill_to_name: fullName(l), bill_to_address: place(l.organization), bill_to_email: l.email || '', bill_to_phone: l.phone || '', organization_id: l.organization?.id || '', contact_id: '', lead_id: l.id, _lead_label: `LD-${String(l.lead_number).padStart(4, '0')} · ${fullName(l)}` }
+}
+
+// ---- Billing Phase 3: catalogue search for the invoice screen (server-side, limited) and the invoice-only extras.
+export async function searchCatalogue(term) {
+  const { data, error } = await supabase.rpc('search_catalogue', { p_q: String(term || '').trim(), p_limit: 8 })
+  if (error) throw error
+  return data || []
+}
+// Saves the catalogue links, the overall discount, and each line's snapshot. Runs right after saveInvoice on a draft.
+export async function applyInvoiceExtras(id, overall, items) {
+  const { error } = await supabase.rpc('apply_invoice_extras', { p_id: id, p_overall: overall, p_items: items })
+  if (error) throw error
 }

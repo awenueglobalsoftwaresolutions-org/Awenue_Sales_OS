@@ -79,7 +79,7 @@ export default function InvoicesPage() {
           </>
         )}
       </div>
-      <Modal open={creating} title="New invoice" onClose={() => setCreating(false)} size="lg">
+      <Modal open={creating} title="New invoice" onClose={() => setCreating(false)} size="xl">
         {creating && <InvoiceForm onClose={() => setCreating(false)} onSaved={(id) => { setCreating(false); list.reload(); navigate(`/invoices/${id}`) }} />}
       </Modal>
     </Gate>

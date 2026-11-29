@@ -6,6 +6,7 @@ import { AccountSection, OrganizationSection, ProfileSection, ReferenceSection, 
 import UsersSection from './UsersSection'
 import RolesSection from './RolesSection'
 import InvoiceSettingsSection from './InvoiceSettingsSection'
+import InvoiceTemplateSection from './InvoiceTemplateSection'
 import { EmailAccountSection, EmailTemplatesSection } from './EmailSections'
 import EmailNotificationsSection from './EmailNotificationsSection'
 
@@ -18,6 +19,7 @@ const TABS = [
   { key: 'users', label: 'Users', icon: Users, Section: UsersSection, perm: 'users.view' },
   { key: 'roles', label: 'Roles & permissions', icon: Shield, Section: RolesSection, perm: 'roles.view' },
   { key: 'invoices', label: 'Invoice settings', icon: Receipt, Section: InvoiceSettingsSection, perm: 'invoices.view' },
+  { key: 'invoice-templates', label: 'Invoice templates', icon: FileText, Section: InvoiceTemplateSection, perm: 'invoices.view' },
   { key: 'email', label: 'Email account', icon: Mail, Section: EmailAccountSection, perm: 'communications.view' },
   { key: 'templates', label: 'Email templates', icon: FileText, Section: EmailTemplatesSection, perm: 'communications.view' },
   { key: 'email-notifications', label: 'Email notifications', icon: MailCheck, Section: EmailNotificationsSection, perm: 'communications.view' },

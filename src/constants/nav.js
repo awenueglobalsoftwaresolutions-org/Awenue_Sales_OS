@@ -1,4 +1,4 @@
-import { FolderKanban, LifeBuoy, LayoutDashboard, UserPlus, MessageSquare, Building2, Contact, Handshake, KanbanSquare, CheckSquare, Activity, FileText, Receipt, Settings } from 'lucide-react'
+import { FolderKanban, LifeBuoy, LayoutDashboard, UserPlus, MessageSquare, Building2, Contact, Handshake, KanbanSquare, CheckSquare, Activity, FileText, Receipt, Settings, Server } from 'lucide-react'
 
 export const NAV_GROUPS = [
   {
@@ -31,6 +31,7 @@ export const NAV_GROUPS = [
       { perm: 'tasks.view', to: '/tasks', label: 'Tasks & Follow-ups', icon: CheckSquare },
       { perm: 'activities.view', to: '/activities', label: 'Activities', icon: Activity },
       { perm: 'invoices.view', to: '/invoices', label: 'Invoices', icon: Receipt },
+      { perm: 'services.view', to: '/services', label: 'Service management', icon: Server },
     ],
   },
   {
@@ -44,4 +45,4 @@ export const NAV_GROUPS = [
 
 export const NAV_ITEMS = NAV_GROUPS.flatMap((g) => g.items)
 
-export const ROLE_LABELS = { super_admin: 'Super Admin', admin: 'Admin', sales_manager: 'Sales Manager', sales_executive: 'Sales Representative' }
+export const ROLE_LABELS = { super_admin: 'Super Admin', admin: 'Admin', sales_manager: 'Sales Manager', sales_executive: 'Sales Representative', billing_finance: 'Billing & Finance', project_operations: 'Project & Operations' }
