@@ -95,7 +95,12 @@ export default function LeadDetail() {
           ['Source', l.source && labelOf(LEAD_SOURCES, l.source)], ['Interested service', l.interested_service],
           ['Estimated budget', l.estimated_budget != null && fmtMoney(l.estimated_budget)],
           ['Assigned to', l.assignee?.full_name || 'Unassigned'], ['Created', fmtDate(l.created_at)], ['Last updated', fmtDate(l.updated_at)],
+          ['Lead score', <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${Number(l.lead_score) >= 60 ? 'bg-brand-50 text-brand-700' : Number(l.lead_score) >= 30 ? 'bg-amber-50 text-amber-700' : 'bg-ink-100 text-ink-600'}`}>{Number(l.lead_score) || 0} / 100</span>],
+          ['Decision maker', { unknown: 'Not known', yes: 'Yes, decides', influencer: 'Influences the decision', no: 'No' }[l.decision_maker] || 'Not known'],
+          ['Business relevance', l.business_relevance ? labelOf([{ value: 'low', label: 'Low' }, { value: 'medium', label: 'Medium' }, { value: 'high', label: 'High' }], l.business_relevance) : 'Not assessed'],
+          ['Potential opportunity', l.potential_opportunity != null && fmtMoney(l.potential_opportunity)],
         ]} />
+        {l.qualification_notes && <div className="mt-4 border-t border-ink-100 pt-4"><p className="text-xs font-medium text-ink-500">Qualification notes</p><p className="mt-1 whitespace-pre-wrap text-sm text-ink-700">{l.qualification_notes}</p></div>}
         {l.notes && <div className="mt-4 border-t border-ink-100 pt-4"><p className="text-xs font-medium text-ink-500">Internal notes</p><p className="mt-1 whitespace-pre-wrap text-sm text-ink-700">{l.notes}</p></div>}
       </section>
 

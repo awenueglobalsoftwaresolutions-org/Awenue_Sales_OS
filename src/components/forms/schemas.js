@@ -19,6 +19,10 @@ export const leadSchema = z.object({
   organization_id: text, website: text, industry: text, country: text, state: text, city: text,
   source: text, interested_service: text, status: required('Choose a status'), priority: required('Choose a priority'),
   assigned_to: text,
+  decision_maker: z.preprocess((v) => v || 'unknown', z.enum(['unknown', 'yes', 'no', 'influencer'])),
+  business_relevance: text,
+  potential_opportunity: z.preprocess((v) => (v === '' || v == null ? undefined : v), z.coerce.number({ invalid_type_error: 'Enter a number' }).min(0, 'Cannot be negative').optional()),
+  qualification_notes: text,
   estimated_budget: z.preprocess((v) => (v === '' || v == null ? undefined : v), z.coerce.number({ invalid_type_error: 'Enter a number' }).min(0, 'Budget cannot be negative').optional()),
   notes: text,
 })

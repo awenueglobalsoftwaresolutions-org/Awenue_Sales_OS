@@ -12,9 +12,18 @@ function analyse(entity, rows, mapping, ctx) {
   return rows.map((row, i) => {
     const raw = {}
     entity.fields.forEach((fl) => { raw[fl.key] = mapping[fl.key] ? String(row[mapping[fl.key]] ?? '').trim() : '' })
-    const { values, errors, dupKey, label } = entity.convert(raw, ctx)
+    const { values, errors, dupKey, dupKeys, label } = entity.convert(raw, ctx)
     let status = 'ready'; let reason = ''
     if (errors.length) { status = 'error'; reason = errors.join('; ') }
+    else if (dupKeys) {
+      // Leads: a probable duplicate matches on any one key (email, phone, or person at the same company or city).
+      const hit = dupKeys.find((k) => ctx.existingKeys?.has(k.key))
+      const again = dupKeys.find((k) => seen.has(k.key))
+      if (hit) { status = 'duplicate'; reason = `Matches an existing lead: ${hit.why}. Not imported; review it under Leads > Duplicates.` }
+      else if (again) { status = 'duplicate'; reason = `Repeated in this file (row ${seen.get(again.key)}): ${again.why}` }
+      if (status === 'ready') dupKeys.forEach((k) => seen.set(k.key, i + 2))
+      return { line: i + 2, row, values, status, reason, label }
+    }
     else if (dupKey && ctx.existing.has(dupKey)) { status = 'duplicate'; reason = 'Already exists' }
     else if (dupKey && seen.has(dupKey)) { status = 'duplicate'; reason = `Repeated in this file (row ${seen.get(dupKey)})` }
     if (status === 'ready' && dupKey) seen.set(dupKey, i + 2)

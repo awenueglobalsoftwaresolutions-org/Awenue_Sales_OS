@@ -63,6 +63,11 @@ export default function LeadForm({ initial, onSubmit, onCancel }) {
             {(users.data || []).filter((u) => can('leads.assign') || u.id === profile?.id).map((u) => <option key={u.id} value={u.id}>{u.full_name || u.email}</option>)}
           </select>
         </Field>
+        <div className="sm:col-span-2 mt-2 border-t border-ink-100 pt-4"><p className="text-sm font-semibold text-ink-900">Qualification</p><p className="text-xs text-ink-500">Used for the lead score. A lead isn't assumed interested just because contact details were found.</p></div>
+        <Field label="Decision maker"><select className="input" {...register('decision_maker')}><option value="unknown">Not known</option><option value="yes">Yes, decides</option><option value="influencer">Influences the decision</option><option value="no">No</option></select></Field>
+        <Field label="Business relevance"><select className="input" {...register('business_relevance')}><option value="">Not assessed</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></Field>
+        <Field label="Potential opportunity (USD)" error={errors.potential_opportunity?.message}><input type="number" step="any" min="0" className="input" {...register('potential_opportunity')} /></Field>
+        <Field label="Qualification notes" className="sm:col-span-2"><textarea rows={2} className="input" {...register('qualification_notes')} /></Field>
         <Field label="Notes" className="sm:col-span-2"><textarea rows={3} className="input" {...register('notes')} /></Field>
       </div>
       <FormFooter busy={isSubmitting} onCancel={onCancel} label={isEdit ? 'Save changes' : 'Add lead'} />

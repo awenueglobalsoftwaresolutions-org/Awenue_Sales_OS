@@ -27,7 +27,7 @@ const CARDS = [
   ['qualified', 'Qualified', Layers, 'sky', { view: 'list', status: 'qualified' }],
   ['converted', 'Converted', CheckCircle2, 'emerald', { view: 'list', status: 'converted' }],
   ['lost', 'Lost', MinusCircle, 'rose', { view: 'list', status: 'lost' }],
-  ['duplicates', 'Possible duplicates', Copy, 'amber', { view: 'list' }],
+  ['duplicates', 'Possible duplicates', Copy, 'amber', { view: 'duplicates' }],
   ['unverified_contacts', 'Unverified contacts', ShieldQuestion, 'amber', null],
 ]
 const TONE = { brand: 'bg-brand-50 text-brand-700', violet: 'bg-violet-50 text-violet-700', amber: 'bg-amber-50 text-amber-700', sky: 'bg-sky-50 text-sky-700', rose: 'bg-rose-50 text-rose-700', emerald: 'bg-emerald-50 text-emerald-700' }

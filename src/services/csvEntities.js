@@ -74,6 +74,8 @@ const contacts = {
 }
 
 // ---------------- Leads ----------------
+import { leadDupKeys, phoneProblem, websiteProblem } from '../lib/leadKeys'
+
 const leads = {
   label: 'leads', table: 'leads',
   fields: [
@@ -90,12 +92,19 @@ const leads = {
     const [orgs, existing, services, users] = await Promise.all([orgMap(), emailSet('leads'), listServiceNames(), listProfiles()])
     const people = new Map()
     users.forEach((u) => { if (u.email) people.set(lower(u.email), u.id); if (u.full_name) people.set(lower(u.full_name), u.id) })
-    return { orgs, existing, services: new Map(services.map((x) => [lower(x.name), x.name])), people }
+    // Every key an existing lead can be matched on (email, phone, person at a company or city).
+    const existingKeys = new Map()
+    ;(await fetchAll('leads', 'id,email,phone,first_name,last_name,organization_id,city')).forEach((l) => {
+      leadDupKeys(l, l.organization_id).forEach((k) => { if (!existingKeys.has(k.key)) existingKeys.set(k.key, k.why) })
+    })
+    return { orgs, existing, existingKeys, services: new Map(services.map((x) => [lower(x.name), x.name])), people }
   },
   convert(r, ctx) {
     const errors = []
     if (!r.first_name) errors.push('First name is required')
     if (r.email && !EMAIL.test(r.email)) errors.push(`Invalid email “${r.email}”`)
+    const phoneErr = phoneProblem(r.phone); if (phoneErr) errors.push(phoneErr)
+    const webErr = websiteProblem(r.website); if (webErr) errors.push(webErr)
     let organization_id = null
     if (r.organization) { organization_id = ctx.orgs.get(lower(r.organization)) || null; if (!organization_id) errors.push(`Organization “${r.organization}” not found`) }
     let source = null
@@ -121,7 +130,8 @@ const leads = {
     return {
       values: { first_name: s(r.first_name), last_name: s(r.last_name), job_title: s(r.job_title), email: s(r.email), phone: s(r.phone), organization_id, website: s(r.website), industry: s(r.industry),
         country: s(r.country), state: s(r.state), city: s(r.city), source, interested_service, status, priority, assigned_to, estimated_budget, notes: s(r.notes) },
-      errors, dupKey: r.email && EMAIL.test(r.email) ? lower(r.email) : null, label: [r.first_name, r.last_name, r.email].filter(Boolean).join(' · '),
+      errors, dupKey: null, dupKeys: leadDupKeys({ email: r.email && EMAIL.test(r.email) ? r.email : '', phone: r.phone, first_name: r.first_name, last_name: r.last_name, city: r.city }, organization_id),
+      label: [r.first_name, r.last_name, r.email].filter(Boolean).join(' · '),
     }
   },
 }

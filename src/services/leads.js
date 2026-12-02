@@ -5,7 +5,7 @@ import { syncLeadStatusToWebsite } from './websiteSync'
 import { LEAD_STATUSES, labelOf } from '../constants/options'
 
 export const LEAD_FIELDS = ['first_name', 'last_name', 'job_title', 'email', 'phone', 'organization_id', 'website', 'industry', 'country', 'state', 'city',
-  'source', 'interested_service', 'status', 'priority', 'assigned_to', 'estimated_budget', 'notes']
+  'source', 'interested_service', 'status', 'priority', 'assigned_to', 'estimated_budget', 'notes', 'decision_maker', 'business_relevance', 'potential_opportunity', 'qualification_notes']
 const SELECT = '*, organization:organizations(id,name), assignee:profiles!leads_assigned_to_fkey(id,full_name)'
 
 export async function listLeads({ page, pageSize, search, filters, sort }) {

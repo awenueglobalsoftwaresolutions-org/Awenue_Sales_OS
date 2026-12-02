@@ -24,6 +24,7 @@ import Avatar from '../../components/common/Avatar'
 import LeadForm from '../../components/forms/LeadForm'
 import { syncAndPersistWebsiteData } from '../../services/websiteSync'
 import LeadOverview from '../../components/leads/LeadOverview'
+import DuplicatesPanel from '../../components/leads/DuplicatesPanel'
 
 const INITIAL_SORT = { key: 'created_at', dir: 'desc' }
 
@@ -77,7 +78,7 @@ export default function LeadsPage() {
   useEffect(() => { if (params.get('new')) { setEditing({}); setParams({}, { replace: true }) } }, [params, setParams])
   // Deep links from the dashboard (e.g. ?status=qualified) open the list with that filter applied.
   useEffect(() => { const st = params.get('status'); if (st) { setView('list'); list.setFilter('status', st); setParams({}, { replace: true }) } }, []) // eslint-disable-line react-hooks/exhaustive-deps
-  const openList = ({ status }) => { setView('list'); if (status) list.setFilter('status', status); else list.setFilter('status', '') }
+  const openList = ({ view: next = 'list', status }) => { setView(next); if (next === 'list') { if (status) list.setFilter('status', status); else list.setFilter('status', '') } }
 
   const reloadAll = () => { list.reload(); metrics.reload() }
 
@@ -188,12 +189,13 @@ export default function LeadsPage() {
       <PageHeader title="Leads" subtitle="Manage CRM & website enquiries, nurture leads, and convert customers" icon={UserPlus} actions={<>{syncButton}<CsvTools entity="leads" list={list} />{addButton}</>} />
 
       <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Leads view">
-        {[['overview', 'Overview'], ['list', 'All leads']].map(([key, label]) => (
+        {[['overview', 'Overview'], ['list', 'All leads'], ['duplicates', 'Duplicates']].map(([key, label]) => (
           <button key={key} type="button" role="tab" aria-selected={view === key} onClick={() => setView(key)} className={view === key ? 'tab-pill-active' : 'tab-pill-inactive'}>{label}</button>
         ))}
       </div>
 
       {view === 'overview' && <LeadOverview onOpenList={openList} />}
+      {view === 'duplicates' && <DuplicatesPanel />}
 
       {view === 'list' && (<>
       {/* Top Lead Metrics Matrix */}
