@@ -1,14 +1,12 @@
 import { useSearchParams } from 'react-router-dom'
-import { Briefcase, Building2, FileText, GitBranch, KeyRound, Mail, MailCheck, Receipt, Settings, Shield, UserRound, Users } from 'lucide-react'
+import { Briefcase, Building2, GitBranch, KeyRound, Mail, Receipt, Settings, Shield, UserRound, Users } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import PageHeader from '../../components/common/PageHeader'
 import { AccountSection, OrganizationSection, ProfileSection, ReferenceSection, ServicesSection } from './Sections'
 import UsersSection from './UsersSection'
 import RolesSection from './RolesSection'
-import InvoiceSettingsSection from './InvoiceSettingsSection'
-import InvoiceTemplateSection from './InvoiceTemplateSection'
-import { EmailAccountSection, EmailTemplatesSection } from './EmailSections'
-import EmailNotificationsSection from './EmailNotificationsSection'
+import InvoicesSettings from './InvoicesSettings'
+import EmailSettings from './EmailSettings'
 
 const TABS = [
   { key: 'profile', label: 'Profile', icon: UserRound, Section: ProfileSection },
@@ -18,18 +16,16 @@ const TABS = [
   { key: 'pipeline', label: 'Pipeline & sources', icon: GitBranch, Section: ReferenceSection, perm: 'settings.view' },
   { key: 'users', label: 'Users', icon: Users, Section: UsersSection, perm: 'users.view' },
   { key: 'roles', label: 'Roles & permissions', icon: Shield, Section: RolesSection, perm: 'roles.view' },
-  { key: 'invoices', label: 'Invoice settings', icon: Receipt, Section: InvoiceSettingsSection, perm: 'invoices.view' },
-  { key: 'invoice-templates', label: 'Invoice templates', icon: FileText, Section: InvoiceTemplateSection, perm: 'invoices.view' },
-  { key: 'email', label: 'Email account', icon: Mail, Section: EmailAccountSection, perm: 'communications.view' },
-  { key: 'templates', label: 'Email templates', icon: FileText, Section: EmailTemplatesSection, perm: 'communications.view' },
-  { key: 'email-notifications', label: 'Email notifications', icon: MailCheck, Section: EmailNotificationsSection, perm: 'communications.view' },
+  { key: 'invoices', label: 'Invoices', icon: Receipt, Section: InvoicesSettings, perm: 'invoices.view', aliases: ['invoice-templates'] },
+  { key: 'email', label: 'Email', icon: Mail, Section: EmailSettings, perm: 'communications.view', aliases: ['templates', 'email-notifications'] },
 ]
 
 export default function SettingsPage() {
   const { can } = useAuth()
   const [sp, setSp] = useSearchParams()
   const tabs = TABS.filter((t) => !t.perm || can(t.perm))
-  const current = tabs.find((t) => t.key === sp.get('tab')) || tabs[0]
+  const requested = sp.get('tab')
+  const current = tabs.find((t) => t.key === requested || t.aliases?.includes(requested)) || tabs[0]
   const Section = current.Section
   return (
     <div className="w-full space-y-5 animate-fade-up">

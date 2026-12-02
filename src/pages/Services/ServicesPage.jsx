@@ -92,7 +92,47 @@ export default function ServicesPage() {
 
     {tab === 'catalogue' && <section className="overflow-hidden rounded-xl border border-ink-100 bg-white shadow-card">
       <div className="flex flex-wrap items-center gap-3 border-b border-ink-100 p-4"><label className="relative min-w-48 flex-1"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" /><input className={`${input} pl-9`} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search title, category, keywords" aria-label="Search services" /></label><SlidersHorizontal className="h-4 w-4 text-ink-400" /><select className={`${input} !w-auto`} value={kind} onChange={(e) => setKind(e.target.value)}><option value="all">All services</option><option value="company">Company services</option><option value="third_party">Third-party services</option></select></div>
-      {services.loading && !services.data ? <Spinner /> : services.error ? <ErrorState message={services.error} onRetry={services.reload} /> : !visible.length ? <p className="px-5 py-12 text-center text-sm text-ink-500">No services found. Add a company or third-party service to begin.</p> : <div className="divide-y divide-ink-100">{visible.map((s) => { const servicePlans = (plans.data || []).filter((p) => p.service_id === s.id); return <article key={s.id} className="grid gap-3 p-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-start"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h2 className="font-semibold text-ink-900">{s.name}</h2><Badge tone={s.kind === 'company' ? 'indigo' : 'blue'}>{label(s.kind)}</Badge><Badge tone={s.is_active ? 'green' : 'gray'}>{s.is_active ? 'Active' : 'Inactive'}</Badge>{s.category && <Badge>{s.category}</Badge>}</div>{s.short_description && <p className="mt-1 text-sm text-ink-600">{s.short_description}</p>}{s.long_description && <details className="mt-2 text-sm text-ink-500"><summary className="cursor-pointer">Long description</summary><p className="mt-1 whitespace-pre-wrap">{s.long_description}</p></details>}<div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-500">{s.kind === 'company' ? <><span>{label(s.pricing_model)}</span><span>Client price: {money(s.default_price)}</span><span>Tax: {s.default_tax_rate ?? 0}%</span>{editable && s.internal_cost != null && <span>Internal cost: {money(s.internal_cost)}</span>}</> : <span>{servicePlans.length} provider plan{servicePlans.length === 1 ? '' : 's'}</span>}{(s.keywords || []).length > 0 && <span>Keywords: {s.keywords.join(', ')}</span>}</div>{servicePlans.map((p) => <p key={p.id} className="mt-2 text-xs text-ink-600">{p.provider?.name || p.provider_name} · {p.plan_name}: client {money(p.selling_price, p.currency)} · {label(planStatus(p))}</p>)}</div>{editable && <button className="btn-ghost !py-1.5 text-sm" onClick={() => setEditingService(s)}>Edit</button>}</article> })}</div>}
+      {services.loading && !services.data ? <Spinner /> : services.error ? <ErrorState message={services.error} onRetry={services.reload} /> : !visible.length ? <p className="px-5 py-12 text-center text-sm text-ink-500">No services found. Add a company or third-party service to begin.</p> : <div className="grid gap-4 p-4 sm:grid-cols-2 xl:grid-cols-3">{visible.map((s) => {
+          const servicePlans = (plans.data || []).filter((p) => p.service_id === s.id)
+          const isCompany = s.kind === 'company'
+          return (
+            <article key={s.id} className={`flex flex-col rounded-xl border bg-white p-5 shadow-card transition hover:shadow-lg ${s.is_active ? 'border-ink-100' : 'border-dashed border-ink-200 opacity-80'}`}>
+              <div className="flex items-start justify-between gap-3">
+                <div className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg ${isCompany ? 'bg-brand-50 text-brand-700' : 'bg-blue-50 text-blue-700'}`}><Server className="h-5 w-5" aria-hidden /></div>
+                {editable && <button className="btn-ghost !py-1 text-xs" onClick={() => setEditingService(s)}>Edit</button>}
+              </div>
+              <h2 className="mt-3 font-semibold leading-snug text-ink-900">{s.name}</h2>
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                <Badge tone={isCompany ? 'indigo' : 'blue'}>{label(s.kind)}</Badge>
+                <Badge tone={s.is_active ? 'green' : 'gray'}>{s.is_active ? 'Active' : 'Inactive'}</Badge>
+                {s.category && <Badge>{s.category}</Badge>}
+              </div>
+              {s.short_description && <p className="mt-3 line-clamp-3 text-sm text-ink-600">{s.short_description}</p>}
+              {s.long_description && <details className="mt-2 text-sm text-ink-500"><summary className="cursor-pointer">Long description</summary><p className="mt-1 whitespace-pre-wrap">{s.long_description}</p></details>}
+              {isCompany ? (
+                <dl className="mt-4 grid grid-cols-3 gap-2 rounded-lg bg-ink-50 p-3 text-center">
+                  <div><dt className="text-[11px] uppercase tracking-wide text-ink-500">Price</dt><dd className="mt-0.5 text-sm font-semibold text-ink-900">{money(s.default_price)}</dd></div>
+                  <div><dt className="text-[11px] uppercase tracking-wide text-ink-500">Tax</dt><dd className="mt-0.5 text-sm font-semibold text-ink-900">{s.default_tax_rate ?? 0}%</dd></div>
+                  <div><dt className="text-[11px] uppercase tracking-wide text-ink-500">Model</dt><dd className="mt-0.5 truncate text-sm font-semibold text-ink-900">{label(s.pricing_model)}</dd></div>
+                </dl>
+              ) : (
+                <p className="mt-4 text-xs text-ink-500">{servicePlans.length} provider plan{servicePlans.length === 1 ? '' : 's'}</p>
+              )}
+              {editable && s.internal_cost != null && isCompany && <p className="mt-2 text-xs text-ink-500">Internal cost: {money(s.internal_cost)}</p>}
+              {servicePlans.length > 0 && (
+                <ul className="mt-3 space-y-1 border-t border-ink-100 pt-3 text-xs text-ink-600">
+                  {servicePlans.slice(0, 3).map((p) => <li key={p.id} className="truncate">{p.provider?.name || p.provider_name} · {p.plan_name}: client {money(p.selling_price, p.currency)}</li>)}
+                  {servicePlans.length > 3 && <li className="text-ink-400">+{servicePlans.length - 3} more</li>}
+                </ul>
+              )}
+              {(s.keywords || []).length > 0 && (
+                <div className="mt-auto flex flex-wrap gap-1 pt-4">
+                  {s.keywords.slice(0, 5).map((k) => <span key={k} className="rounded-full bg-ink-50 px-2 py-0.5 text-[11px] text-ink-600">{k}</span>)}
+                </div>
+              )}
+            </article>
+          )
+        })}</div>}
     </section>}
 
     {tab === 'providers' && <div className="space-y-5">
