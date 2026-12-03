@@ -7,6 +7,7 @@ import * as gmail from './routes/gmail.js'
 import * as email from './routes/email.js'
 import * as website from './routes/website.js'
 import * as resendEmail from './routes/resendEmail.js'
+import { processDiscoveryJobs } from './routes/discovery.js'
 
 export default {
   async fetch(request, env) {
@@ -63,5 +64,9 @@ export default {
       console.error(e)
       return json({ error: 'Unexpected server error' }, 500, cors)
     }
+  },
+  // Scheduled work. Lead discovery runs every five minutes; it doesn't need a browser open.
+  async scheduled(event, env, ctx) {
+    if (event.cron === '*/5 * * * *') ctx.waitUntil(processDiscoveryJobs(env).catch((e) => console.error('discovery run failed', e)))
   },
 }

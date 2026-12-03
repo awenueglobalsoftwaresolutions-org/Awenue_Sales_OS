@@ -21,6 +21,13 @@ export function adminClient(env) {
   return {
     auth: (path, init = {}) => fetch(`${env.SUPABASE_URL}/auth/v1/${path}`, { ...init, headers: { ...headers, ...(init.headers || {}) } }),
     rest: (path, init = {}) => fetch(`${env.SUPABASE_URL}/rest/v1/${path}`, { ...init, headers: { ...headers, ...(init.headers || {}) } }),
+    // Calls a database function as the service role. Throws with the database's message on failure.
+    rpc: async (fn, body) => {
+      const r = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers, body: JSON.stringify(body || {}) })
+      const text = await r.text()
+      if (!r.ok) throw new HttpError(502, `Database call ${fn} failed: ${text.slice(0, 200)}`)
+      return text ? JSON.parse(text) : null
+    },
   }
 }
 
