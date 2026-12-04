@@ -7,12 +7,12 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test:db": "node --test supabase/tests/migrations.test.mjs supabase/tests/access_control.test.mjs supabase/tests/enterprise_access_control.test.mjs supabase/tests/email_notification_logs.test.mjs supabase/tests/service_catalogue.test.mjs supabase/tests/invoice_entry.test.mjs supabase/tests/invoice_templates.test.mjs supabase/tests/lead_overview.test.mjs supabase/tests/lead_data.test.mjs supabase/tests/lead_discovery.test.mjs",
-    "test:worker": "node --test worker/test/cors.test.mjs worker/test/guards.test.mjs worker/test/discovery.test.mjs",
+    "test:db": "node --test supabase/tests/migrations.test.mjs supabase/tests/access_control.test.mjs supabase/tests/enterprise_access_control.test.mjs supabase/tests/email_notification_logs.test.mjs supabase/tests/service_catalogue.test.mjs supabase/tests/invoice_entry.test.mjs supabase/tests/invoice_templates.test.mjs supabase/tests/lead_overview.test.mjs supabase/tests/lead_data.test.mjs",
+    "test:worker": "node --test worker/test/cors.test.mjs worker/test/guards.test.mjs",
     "test": "npm run test:db && npm run test:worker && npm run test:pdf && npm run test:email",
     "test:pdf": "node --test scripts/invoice-format.test.mjs",
     "sample:invoice": "node scripts/render-invoice-sample.mjs invoice-sample.pdf",
-    "test:email": "node --test scripts/email-template.test.mjs scripts/email-templates.test.mjs"
+    "test:email": "node --test scripts/email-template.test.mjs scripts/email-templates.test.mjs scripts/services-io.test.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",

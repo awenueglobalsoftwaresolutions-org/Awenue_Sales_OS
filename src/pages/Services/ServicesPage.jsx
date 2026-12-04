@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Clock3, PackagePlus, Plus, Search, Server, SlidersHorizontal } from 'lucide-react'
+import { Clock3, Download, PackagePlus, Plus, Search, Server, SlidersHorizontal, Upload } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuth } from '../../contexts/AuthContext'
 import { useFetch } from '../../hooks/useFetch'
@@ -10,6 +10,7 @@ import Badge from '../../components/common/Badge'
 import Spinner from '../../components/common/Spinner'
 import ErrorState from '../../components/common/ErrorState'
 import Modal from '../../components/common/Modal'
+import ServicesIOModal from '../../components/services/ServicesIOModal'
 
 const PRICING = ['fixed', 'hourly', 'daily', 'weekly', 'monthly', 'quarterly', 'half_yearly', 'yearly', 'custom']
 const PLAN_PRICING = ['fixed', 'variable', 'usage_based', 'custom']
@@ -72,6 +73,7 @@ export default function ServicesPage() {
   const [kind, setKind] = useState('all')
   const [query, setQuery] = useState('')
   const [editingService, setEditingService] = useState(null)
+  const [io, setIo] = useState(null)
   const [editingProvider, setEditingProvider] = useState(null)
   const [editingPlan, setEditingPlan] = useState(null)
   const services = useFetch(() => listCatalogueServices(editable), [editable])
@@ -87,7 +89,7 @@ export default function ServicesPage() {
   }
 
   return <div className="space-y-5 animate-fade-up">
-    <PageHeader title="Service management" subtitle="Maintain company services, third-party providers, plans, client rates, and pricing verification." icon={Server} actions={editable && <button className="btn-primary" onClick={() => setEditingService(emptyService)}><Plus className="h-4 w-4" />Add service</button>} />
+    <PageHeader title="Service management" subtitle="Maintain company services, third-party providers, plans, client rates, and pricing verification." icon={Server} actions={<>{can('services.view') && <button className="btn-outline" onClick={() => setIo('export')}><Download className="h-4 w-4" />Export</button>}{editable && <button className="btn-outline" onClick={() => setIo('import')}><Upload className="h-4 w-4" />Import</button>}{editable && <button className="btn-primary" onClick={() => setEditingService(emptyService)}><Plus className="h-4 w-4" />Add service</button>}</>} />
     <div className="flex gap-1 overflow-x-auto rounded-xl border border-ink-100 bg-white p-1.5" role="tablist" aria-label="Service management sections">{[['catalogue', 'Catalogue'], ['providers', 'Providers & plans'], ['history', 'Price history']].map(([key, name]) => <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium ${tab === key ? 'bg-brand-50 text-brand-700' : 'text-ink-600 hover:bg-ink-50'}`}>{name}</button>)}</div>
 
     {tab === 'catalogue' && <section className="overflow-hidden rounded-xl border border-ink-100 bg-white shadow-card">
@@ -143,6 +145,7 @@ export default function ServicesPage() {
     {tab === 'history' && <section className="overflow-hidden rounded-xl border border-ink-100 bg-white shadow-card"><div className="border-b border-ink-100 p-4"><h2 className="font-semibold">Pricing changes</h2><p className="text-sm text-ink-500">Recent provider and internal price changes, with the user and timestamp recorded.</p></div>{history.loading && !history.data ? <Spinner /> : history.error ? <ErrorState message={history.error} onRetry={history.reload} /> : !history.data?.length ? <p className="p-8 text-center text-sm text-ink-500">No price changes recorded yet.</p> : <div className="divide-y divide-ink-100">{history.data.map((h) => <div key={h.id} className="grid gap-1 px-4 py-3 text-sm sm:grid-cols-[minmax(0,1fr)_auto]"><div><p className="font-medium">{h.service?.name || 'Removed service'}{h.plan?.plan_name ? ` · ${h.plan.plan_name}` : ''} · {label(h.field)}</p><p className="text-xs text-ink-500">{h.old_value ?? '—'} → {h.new_value ?? '—'}{h.source_url ? ` · ${h.source_url}` : ''}</p></div><p className="flex items-center gap-1 text-xs text-ink-500"><Clock3 className="h-3.5 w-3.5" />{new Date(h.changed_at).toLocaleString()} · {h.actor?.full_name || 'Former user'}</p></div>)}</div>}</section>}
 
     {!editable && <p className="text-xs text-ink-500">You have read access. Ask a workspace administrator to add or edit catalogue entries.</p>}
+    {io && <ServicesIOModal mode={io} services={services.data || []} canSeeCost={editable} workspaceId={profile.workspace_id} userId={profile.id} onClose={() => setIo(null)} onDone={() => services.reload()} />}
     {editingService && <ServiceModal value={editingService} onClose={() => setEditingService(null)} onSave={(v) => persist(() => saveCatalogueService(v, editingService.id, profile.workspace_id, profile.id), 'Service saved')} />}
     {editingProvider && <ProviderModal value={editingProvider} onClose={() => setEditingProvider(null)} onSave={(v) => persist(() => saveServiceProvider(v, editingProvider.id, profile.workspace_id), 'Provider saved')} />}
     {editingPlan && <PlanModal value={editingPlan} services={[...(services.data || [])]} providers={[...(providers.data || [])]} onClose={() => setEditingPlan(null)} onSave={(v) => persist(() => saveServicePlan(v, editingPlan.id, profile.workspace_id, profile.id), 'Provider plan saved')} />}
