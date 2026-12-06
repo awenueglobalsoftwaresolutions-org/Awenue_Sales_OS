@@ -15,7 +15,7 @@
     "test:email": "node --test scripts/email-template.test.mjs scripts/email-templates.test.mjs scripts/services-io.test.mjs scripts/ticket-email-templates.test.mjs"
   },
   "dependencies": {
-    "@hookform/resolvers": "^3.9.0",
+    "@hookform/resolvers": "^7.0.10",
     "@supabase/supabase-js": "^2.45.0",
     "date-fns": "^3.6.0",
     "exceljs": "^4.4.0",
