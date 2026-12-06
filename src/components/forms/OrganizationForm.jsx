@@ -18,6 +18,7 @@ export default function OrganizationForm({ initial, onSubmit, onCancel }) {
         <Field label="Organization name" required error={errors.name?.message} className="sm:col-span-2"><input className="input" {...register('name')} /></Field>
         <Field label="Website"><input className="input" placeholder="https://" {...register('website')} /></Field>
         <Field label="Industry"><input className="input" {...register('industry')} /></Field>
+        <Field label="Client email for support tickets" className="sm:col-span-2"><input type="email" className="input" placeholder="support@client.com" {...register('support_email')} /><span className="mt-1 block text-xs text-ink-500">Ticket emails go only to this address. Leave empty and no client email is sent.</span></Field>
         <Field label="Company size"><select className="input" {...register('company_size')}><Options list={COMPANY_SIZES} /></select></Field>
         <Field label="LinkedIn URL"><input className="input" {...register('linkedin_url')} /></Field>
         <Field label="Country"><input className="input" {...register('country')} /></Field>

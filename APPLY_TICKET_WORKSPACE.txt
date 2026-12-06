@@ -1,0 +1,19 @@
+TICKET COMMUNICATION (drop-in files)
+
+1. Commit or back up your work. Apply the support-ticket update (0034) first.
+2. Extract this zip into the project root. Choose "Replace".
+3. In Supabase SQL Editor run: supabase/migrations/0035_ticket_email_history.sql
+4. Deploy the Worker (the new send route): cd worker && npx wrangler deploy
+5. npm install ; npm run build ; npm test
+
+WHAT'S NEW ON A TICKET
+- Communication section: choose a template (the recommended one is preselected from the ticket's status), edit To, subject and
+  the message, check the preview, and send. Each recipient gets their own copy.
+- Sending to any address other than the ticket's client address asks for confirmation.
+- History tab: every email sent about the ticket, with its status, filters (Sent, Delivered, Failed, Pending) and expandable text.
+
+NOT IN THIS VERSION
+- Contact-profile email history, CC and BCC, attachments, image insertion, saving drafts, a signature in the composer,
+  font size and colour controls, and user-editable templates. Templates are fixed in code for now.
+- The ticket page is still the existing dialog; it has not been split into separate tabs or a side panel.
+- Delivery status (delivered, bounced) appears only if the Resend webhook is set up in your Resend account.

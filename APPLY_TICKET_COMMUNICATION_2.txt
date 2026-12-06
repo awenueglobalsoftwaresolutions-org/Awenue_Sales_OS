@@ -1,0 +1,24 @@
+TICKET COMMUNICATION, ROUND 2 (drop-in files)
+
+1. Apply the earlier ticket communication update (0035) first. Commit or back up your work.
+2. Extract this zip into the project root (the folder with package.json). Choose "Replace".
+3. In Supabase SQL Editor run: supabase/migrations/0036_ticket_communication_v2.sql
+4. Deploy the Worker (new routes: send with copies/attachments/signature; delivery refresh):
+      cd worker && npx wrangler deploy
+5. npm install ; npm run build ; npm test
+
+WHAT'S NEW
+- Ticket page: Overview | Resolution | Communication | Timeline.
+- Composer: font size, colour, alignment, images (https address), Cc and Bcc, attachments (up to 3 files, 5 MB each),
+  "Add my signature" (from your profile), saved drafts (only you can see them), discard, preview.
+- Administrators can edit each template's subject and body ("Edit template"), and restore the standard text.
+- Check delivery: asks Resend for each unfinished email's latest status. Works without the webhook.
+- Contact profiles: Email history, with links to the related tickets.
+
+LIMITS
+- Images must be addresses on the public web (https); uploading an image into the composer isn't supported.
+- Cc and Bcc recipients receive the same single email as the main recipient, so it isn't sent again to each of them.
+- Templates can't be created or deleted from the screens; only edited.
+- Drafts don't keep attachments.
+- Delivery status comes from Resend's last event; "opened" and "clicked" are not shown.
+- Resend's email-status response field (last_event) was confirmed in Resend's documentation; the account must have a valid API key.

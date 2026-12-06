@@ -1,6 +1,5 @@
 import { supabase } from '../lib/supabase'
 import { clean, mustAffect, pageRange, searchFilter } from '../lib/query'
-import { apiPost } from './api'
 
 const run = async (q) => { const { data, error } = await q; if (error) throw error; return data }
 const PROJECT_SELECT = '*, organization:organizations(id,name), assignee:profiles!projects_assigned_to_fkey(id,full_name)'
@@ -104,28 +103,20 @@ export const listTicketEvents = (ticketId) => run(supabase.from('ticket_events')
 export async function createTicket(values, { workspaceId, userId }) {
   const { data, error } = await supabase.from('support_tickets').insert({ ...clean(values), workspace_id: workspaceId, created_by: userId }).select('id').single()
   if (error) throw error
-  if (data?.id) {
-    apiPost('/email/notifications/ticket-created', { ticket_id: data.id }).catch((e) => console.warn('[EmailTrigger] ticket-created:', e.message))
-  }
+  // Client emails are queued by the database and sent by the Worker, so they survive a closed browser.
   return data
 }
 export const updateTicket = async (id, patch) => {
-  const res = await mustAffect(supabase.from('support_tickets').update(clean(patch)).eq('id', id))
-  if (patch.status || patch.resolution) {
-    apiPost('/email/notifications/ticket-status', { ticket_id: id, new_status: patch.status, note: patch.resolution }).catch((e) => console.warn('[EmailTrigger] ticket-status:', e.message))
-  }
-  return res
+  return mustAffect(supabase.from('support_tickets').update(clean(patch)).eq('id', id))
 }
 export const deleteTicket = (id) => mustAffect(supabase.from('support_tickets').delete().eq('id', id))
 
 // ---- ticket remarks (append-only) and deal conversion
 export const listTicketComments = (ticketId) => run(supabase.from('ticket_comments').select('id,body,created_at,author:profiles(full_name)').eq('ticket_id', ticketId).order('created_at'))
-export async function addTicketComment({ ticketId, workspaceId, userId, body }) {
-  const { data, error } = await supabase.from('ticket_comments').insert({ ticket_id: ticketId, workspace_id: workspaceId, author_id: userId, body: body.trim() }).select('id').single()
+// visibility 'client' is emailed to the client by the database; 'internal' stays inside the team.
+export async function addTicketComment({ ticketId, workspaceId, userId, body, visibility = 'internal' }) {
+  const { data, error } = await supabase.from('ticket_comments').insert({ ticket_id: ticketId, workspace_id: workspaceId, author_id: userId, body: body.trim(), visibility }).select('id').single()
   if (error) throw error
-  if (data?.id && ticketId) {
-    apiPost('/email/notifications/ticket-reply', { ticket_id: ticketId, comment_id: data.id, body }).catch((e) => console.warn('[EmailTrigger] ticket-reply:', e.message))
-  }
   return data
 }
 export async function convertDealToProject(dealId, values = {}) {

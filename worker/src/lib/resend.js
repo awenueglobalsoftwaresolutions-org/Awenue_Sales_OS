@@ -116,6 +116,8 @@ export async function sendBackendNotification(env, {
   html,
   text,
   attachments = [],
+  cc = [],
+  bcc = [],
   idempotencyKey = null,
   relatedTicketId = null,
   relatedInvoiceId = null,
@@ -177,6 +179,8 @@ export async function sendBackendNotification(env, {
       filename: a.filename || a.name || 'document.pdf',
       content: a.content || a.bytes,
     })),
+    ...(cc.length ? { cc } : {}),
+    ...(bcc.length ? { bcc } : {}),
     tags: [
       { name: 'event_type', value: eventType },
       { name: 'sender_type', value: sender.senderType },

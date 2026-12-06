@@ -13,6 +13,7 @@ import InfoGrid from '../../components/common/InfoGrid'
 import Modal from '../../components/common/Modal'
 import ConfirmDialog from '../../components/common/ConfirmDialog'
 import RelatedSection from '../../components/common/RelatedSection'
+import ContactEmailHistory from '../../components/contacts/ContactEmailHistory'
 import ActivityTimeline from '../../components/common/ActivityTimeline'
 import RecordTasks from '../../components/common/RecordTasks'
 import RecordInvoices from '../../components/invoices/RecordInvoices'
@@ -62,6 +63,8 @@ export default function ContactDetail() {
       <RelatedSection title="Deals" state={deals} empty="No deals linked to this contact yet.">
         {(d) => <li key={d.id} className="py-2"><Link className="text-sm font-medium text-brand-600 hover:underline" to={`/deals/${d.id}`}>{d.title}</Link><p className="text-xs text-ink-500">{fmtMoney(d.value, d.currency)}</p></li>}
       </RelatedSection>
+
+      <ContactEmailHistory email={c?.email} />
 
       {can('invoices.view') && <RecordInvoices column="contact_id" id={id} prefill={fromContact(c)} />}
       {can('communications.view') && <RecordEmails column="contact_id" id={id} context={{ contact: c }} />}

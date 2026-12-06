@@ -1,7 +1,7 @@
 import { supabase } from '../lib/supabase'
 import { clean, pageRange, searchFilter, cleanTerm, mustAffect } from '../lib/query'
 
-const FIELDS = ['name', 'website', 'industry', 'company_size', 'country', 'state', 'city', 'address', 'linkedin_url', 'description']
+const FIELDS = ['name', 'website', 'industry', 'company_size', 'country', 'state', 'city', 'address', 'linkedin_url', 'description', 'support_email']
 export const ORG_FIELDS = FIELDS
 
 export async function listOrganizations({ page, pageSize, search, filters, sort }) {

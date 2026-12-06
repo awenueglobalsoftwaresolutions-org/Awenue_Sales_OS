@@ -1,0 +1,27 @@
+SUPPORT TICKETS: CLIENT EMAILS, 14-DAY DEADLINE, REMINDERS (drop-in files)
+
+1. Commit or back up your work (git status clean).
+2. Extract this zip into the project root (the folder with package.json). Choose "Replace".
+3. In Supabase SQL Editor run: supabase/migrations/0034_support_sla_outbox.sql
+4. Fill in the client's support email on each organisation (Organisation > Edit > "Client email for support tickets").
+   Until it's filled in, no client email is sent for that organisation's tickets (the log shows "skipped").
+5. Deploy the Worker, which sends the emails and runs the deadline sweep every five minutes:
+      cd worker
+      npx wrangler deploy
+   The Worker needs RESEND_API_KEY set (it already is if invoice emails work).
+6. npm install ; npm run build ; npm test
+
+WHAT HAPPENS NOW
+- Raising a ticket queues an email to the client's support address.
+- A status change to waiting-for-client, in-progress or under-review queues a status email.
+- Resolving queues a resolution email; closing queues a closure email with the resolution.
+- A remark sent to the client (the "Send update" button) queues a follow-up email. Internal notes are never emailed.
+- Two days before the 14-day deadline the assignee is reminded once. After the deadline the assignee and their
+  manager are notified once, and the ticket stays open until it's resolved and closed.
+- Closing still requires a resolution.
+- Emails are retried up to five times; the reason for any failure is kept on the outbox.
+
+NOTES
+- Tickets raised before this update aren't emailed retroactively.
+- Client emails link to the company website, not to the CRM; clients have no portal yet.
+- Email content comes from the existing templates; they can be changed in src/lib/email/templates.js.

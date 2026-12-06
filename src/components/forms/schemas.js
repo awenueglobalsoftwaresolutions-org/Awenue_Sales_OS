@@ -7,6 +7,7 @@ const required = (msg) => z.string().trim().min(1, msg)
 export const organizationSchema = z.object({
   name: required('Enter the organization name'), website: text, industry: text, company_size: text,
   country: text, state: text, city: text, address: text, linkedin_url: text, description: text,
+  support_email: z.preprocess((v) => (typeof v === 'string' ? v.trim() : v), z.string().email('Enter a valid email address').or(z.literal('')).optional()),
 })
 
 export const contactSchema = z.object({

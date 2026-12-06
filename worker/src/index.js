@@ -8,6 +8,9 @@ import * as email from './routes/email.js'
 import * as website from './routes/website.js'
 import * as resendEmail from './routes/resendEmail.js'
 import { processDiscoveryJobs } from './routes/discovery.js'
+import { processSupportEmails, runSlaSweep } from './routes/supportEmail.js'
+import { sendTicketEmail } from './routes/ticketEmail.js'
+import { refreshTicketEmailStatus } from './routes/ticketEmailStatus.js'
 
 export default {
   async fetch(request, env) {
@@ -54,6 +57,8 @@ export default {
         case 'POST /email/notifications/invoice': case 'POST /api/invoices/send-email': return json(await resendEmail.sendInvoice(request, env), 200, cors)
         case 'POST /email/notifications/payment': return json(await resendEmail.paymentConfirmation(request, env), 200, cors)
         case 'POST /email/notifications/retry': return json(await resendEmail.retryNotification(request, env), 200, cors)
+        case 'POST /tickets/send-email': return json(await sendTicketEmail(request, env), 200, cors)
+        case 'POST /tickets/refresh-email-status': return json(await refreshTicketEmailStatus(request, env), 200, cors)
         case 'GET /email/notifications/stats': return json(await resendEmail.getStats(request, env), 200, cors)
         case 'GET /email/notifications/logs': return json(await resendEmail.listLogs(request, url, env), 200, cors)
         case 'POST /webhooks/resend': case 'POST /api/webhooks/resend': return json(await resendEmail.handleWebhook(request, env), 200, cors)
@@ -65,8 +70,14 @@ export default {
       return json({ error: 'Unexpected server error' }, 500, cors)
     }
   },
-  // Scheduled work. Lead discovery runs every five minutes; it doesn't need a browser open.
+  // Scheduled work every five minutes, without anyone's browser open: discovery jobs, client support emails, and the deadline sweep.
   async scheduled(event, env, ctx) {
-    if (event.cron === '*/5 * * * *') ctx.waitUntil(processDiscoveryJobs(env).catch((e) => console.error('discovery run failed', e)))
+    if (event.cron === '*/5 * * * *') {
+      ctx.waitUntil(Promise.allSettled([
+        processDiscoveryJobs(env).catch((e) => console.error('discovery run failed', e)),
+        processSupportEmails(env).catch((e) => console.error('support email run failed', e)),
+        runSlaSweep(env).catch((e) => console.error('deadline sweep failed', e)),
+      ]))
+    }
   },
 }
