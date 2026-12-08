@@ -15,7 +15,7 @@ const TOOLTIP_STYLE = {
 
 const CHART_TONES = {
   brand: { icon: 'border-brand-200 bg-brand-50 text-brand-600', badge: 'bg-brand-50 text-brand-700 ring-1 ring-brand-200' },
-  violet: { icon: 'border-violet-200 bg-violet-50 text-violet-600', badge: 'bg-violet-50 text-violet-700 ring-1 ring-violet-200' },
+  violet: { icon: 'border-brand-200 bg-brand-50 text-brand-600', badge: 'bg-brand-50 text-brand-700 ring-1 ring-brand-200' },
   emerald: { icon: 'border-emerald-200 bg-emerald-50 text-emerald-600', badge: 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200' },
   sky: { icon: 'border-sky-200 bg-sky-50 text-sky-600', badge: 'bg-sky-50 text-sky-700 ring-1 ring-sky-200' },
 }
@@ -63,7 +63,7 @@ export default function DashboardCharts({ stats, leadBreakdown }) {
   const outcomeTotal = won + lost + active
   const outcome = [
     { name: 'Won', value: won, color: '#10b981' },
-    { name: 'Active', value: active, color: '#5b5bd6' },
+    { name: 'Active', value: active, color: '#3F7A44' },
     { name: 'Lost', value: lost, color: '#f43f5e' },
   ].filter((x) => x.value > 0)
   const winRate = won + lost > 0 ? Math.round((won / (won + lost)) * 100) : null
@@ -97,16 +97,16 @@ export default function DashboardCharts({ stats, leadBreakdown }) {
             <BarChart data={leads} margin={{ top: 16, right: 4, left: -18, bottom: 0 }}>
               <defs>
                 <linearGradient id="leadBarGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#4b4bc4" stopOpacity={1} />
-                  <stop offset="100%" stopColor="#818cf8" stopOpacity={0.75} />
+                  <stop offset="0%" stopColor="#1B2E1E" stopOpacity={1} />
+                  <stop offset="100%" stopColor="#6BAA6F" stopOpacity={0.75} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eceef3" />
               <XAxis dataKey="month" tickLine={false} axisLine={false} fontSize={10} stroke="#6b7185" />
               <YAxis allowDecimals={false} tickLine={false} axisLine={false} fontSize={10} width={30} stroke="#6b7185" />
-              <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: '#eef2ff', opacity: 0.5 }} />
+              <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: '#F1F9F1', opacity: 0.5 }} />
               <Bar dataKey="count" name="Leads" fill="url(#leadBarGrad)" radius={[5, 5, 0, 0]} maxBarSize={28}>
-                <LabelList dataKey="count" position="top" fontSize={10} fontWeight={600} fill="#4b4bc4" formatter={(v) => (v > 0 ? v : '')} />
+                <LabelList dataKey="count" position="top" fontSize={10} fontWeight={600} fill="#1B2E1E" formatter={(v) => (v > 0 ? v : '')} />
               </Bar>
             </BarChart>
           </ResponsiveContainer>

@@ -31,7 +31,7 @@ const INITIAL_SORT = { key: 'created_at', dir: 'desc' }
 
 const METRIC_TONES = {
   brand: { icon: 'bg-brand-50 text-brand-600 ring-brand-200/80', border: 'hover:border-brand-300', active: 'border-brand-500 ring-2 ring-brand-100', bar: 'bg-brand-500' },
-  violet: { icon: 'bg-violet-50 text-violet-600 ring-violet-200/80', border: 'hover:border-violet-300', active: 'border-violet-500 ring-2 ring-violet-100', bar: 'bg-violet-500' },
+  violet: { icon: 'bg-brand-50 text-brand-600 ring-brand-200/80', border: 'hover:border-brand-300', active: 'border-brand-500 ring-2 ring-brand-100', bar: 'bg-brand-500' },
   amber: { icon: 'bg-amber-50 text-amber-600 ring-amber-200/80', border: 'hover:border-amber-300', active: 'border-amber-500 ring-2 ring-amber-100', bar: 'bg-amber-500' },
   sky: { icon: 'bg-sky-50 text-sky-600 ring-sky-200/80', border: 'hover:border-sky-300', active: 'border-sky-500 ring-2 ring-sky-100', bar: 'bg-sky-500' },
   emerald: { icon: 'bg-emerald-50 text-emerald-600 ring-emerald-200/80', border: 'hover:border-emerald-300', active: 'border-emerald-500 ring-2 ring-emerald-100', bar: 'bg-emerald-500' },
@@ -204,7 +204,7 @@ export default function LeadsPage() {
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
         <MetricCard
           icon={Users} label="Total leads" value={m.total} sub="Single source of truth"
-          tone="brand" sparkColor="#5b5bd6" sparkPoints="0,15 14,12 28,14 42,9 56,7 70,3"
+          tone="brand" sparkColor="#3F7A44" sparkPoints="0,15 14,12 28,14 42,9 56,7 70,3"
           active={!list.filters.status} onClick={() => list.setFilter('status', '')}
         />
         <MetricCard

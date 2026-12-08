@@ -80,7 +80,7 @@ function UpdatesTab({ projectId, workspaceId, userId, canEdit }) {
         <ol className="relative space-y-4 border-l-2 border-ink-100 pl-5">
           {updates.data.map((u) => (
             <li key={u.id} className="relative">
-              <span className={`absolute -left-[27px] top-1 h-3 w-3 rounded-full ${u.kind === 'status_change' ? 'bg-amber-400' : u.kind === 'stage_change' ? 'bg-sky-400' : u.kind === 'remark' ? 'bg-violet-400' : 'bg-brand-600'}`} />
+              <span className={`absolute -left-[27px] top-1 h-3 w-3 rounded-full ${u.kind === 'status_change' ? 'bg-amber-400' : u.kind === 'stage_change' ? 'bg-sky-400' : u.kind === 'remark' ? 'bg-brand-400' : 'bg-brand-600'}`} />
               <p className="text-sm text-ink-900">{u.body}</p>
               <p className="text-xs text-ink-500">{u.author?.full_name || 'System'} · {fmtDateTime(u.created_at)} · {u.kind.replace('_', ' ')}</p>
             </li>))}

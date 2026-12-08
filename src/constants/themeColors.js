@@ -2,7 +2,7 @@
 // All hex colors correspond directly to Tailwind palette colors
 
 export const THEME_COLORS = {
-  brand: '#4b4bc4',
+  brand: '#1B2E1E',
   indigo: '#6366f1',
   violet: '#8b5cf6',
   sky: '#0ea5e9',

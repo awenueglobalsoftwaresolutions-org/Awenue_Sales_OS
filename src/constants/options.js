@@ -27,10 +27,10 @@ export const STAGE_STYLES = {
     text: 'text-sky-700',
   },
   contacted: {
-    badge: 'bg-indigo-50 text-indigo-700 ring-indigo-600/20',
-    bar: 'bg-indigo-500',
-    border: 'border-indigo-200/80 hover:border-indigo-300',
-    text: 'text-indigo-700',
+    badge: 'bg-brand-50 text-brand-700 ring-brand-600/20',
+    bar: 'bg-brand-500',
+    border: 'border-brand-200/80 hover:border-brand-300',
+    text: 'text-brand-700',
   },
   qualified: {
     badge: 'bg-amber-50 text-amber-700 ring-amber-600/20',

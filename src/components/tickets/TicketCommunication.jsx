@@ -249,7 +249,7 @@ function Composer({ ticket, lastAction, fromStatus, onSent, templates, canEditTe
           <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-ink-300 px-3 py-2 text-xs text-ink-600 hover:border-brand-400"><Paperclip className="h-3.5 w-3.5" />Attach files (up to 3, 5 MB each)
             <input type="file" multiple className="sr-only" onChange={(e) => { addFiles(e.target.files); e.target.value = '' }} /></label>
           {files.map((f, i) => <span key={i} className="inline-flex items-center gap-1 rounded-full bg-ink-100 px-2.5 py-1 text-xs text-ink-700">{f.filename}<button type="button" aria-label={`Remove ${f.filename}`} onClick={() => setFiles(files.filter((_, j) => j !== i))}><X className="h-3 w-3" /></button></span>)}
-          <label className="ml-auto inline-flex items-center gap-2 text-sm text-ink-700"><input type="checkbox" className="accent-[#087a50]" checked={withSig} onChange={(e) => setWithSig(e.target.checked)} disabled={!sig.data} />
+          <label className="ml-auto inline-flex items-center gap-2 text-sm text-ink-700"><input type="checkbox" className="accent-brand-600" checked={withSig} onChange={(e) => setWithSig(e.target.checked)} disabled={!sig.data} />
             {sig.data ? 'Add my signature' : 'No signature set (add one in your profile)'}</label>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-ink-100 pt-3">

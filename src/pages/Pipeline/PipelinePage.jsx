@@ -44,9 +44,9 @@ import Modal from '../../components/common/Modal'
 
 const DEAL_STAGE_STYLE = {
   new_lead: { top: 'border-t-sky-500', dot: 'bg-sky-500', pill: 'bg-sky-50 text-sky-700', bar: 'bg-sky-500' },
-  contacted: { top: 'border-t-indigo-500', dot: 'bg-indigo-500', pill: 'bg-indigo-50 text-indigo-700', bar: 'bg-indigo-500' },
+  contacted: { top: 'border-t-brand-500', dot: 'bg-brand-500', pill: 'bg-brand-50 text-brand-700', bar: 'bg-brand-500' },
   interested: { top: 'border-t-blue-500', dot: 'bg-blue-500', pill: 'bg-blue-50 text-blue-700', bar: 'bg-blue-500' },
-  meeting_scheduled: { top: 'border-t-purple-500', dot: 'bg-purple-500', pill: 'bg-purple-50 text-purple-700', bar: 'bg-purple-500' },
+  meeting_scheduled: { top: 'border-t-brand-500', dot: 'bg-brand-500', pill: 'bg-brand-50 text-brand-700', bar: 'bg-brand-500' },
   proposal_sent: { top: 'border-t-amber-500', dot: 'bg-amber-500', pill: 'bg-amber-50 text-amber-700', bar: 'bg-amber-500' },
   negotiation: { top: 'border-t-orange-500', dot: 'bg-orange-500', pill: 'bg-orange-50 text-orange-700', bar: 'bg-orange-500' },
   won: { top: 'border-t-emerald-500', dot: 'bg-emerald-500', pill: 'bg-emerald-50 text-emerald-700', bar: 'bg-emerald-500' },
@@ -64,8 +64,8 @@ const LEAD_PIPELINE_STAGES = [
 
 const LEAD_STAGE_STYLE = {
   new: { top: 'border-t-sky-500', dot: 'bg-sky-500', pill: 'bg-sky-50 text-sky-700', bar: 'bg-sky-500' },
-  contacted: { top: 'border-t-indigo-500', dot: 'bg-indigo-500', pill: 'bg-indigo-50 text-indigo-700', bar: 'bg-indigo-500' },
-  qualified: { top: 'border-t-violet-500', dot: 'bg-violet-500', pill: 'bg-violet-50 text-violet-700', bar: 'bg-violet-500' },
+  contacted: { top: 'border-t-brand-500', dot: 'bg-brand-500', pill: 'bg-brand-50 text-brand-700', bar: 'bg-brand-500' },
+  qualified: { top: 'border-t-brand-500', dot: 'bg-brand-500', pill: 'bg-brand-50 text-brand-700', bar: 'bg-brand-500' },
   converted: { top: 'border-t-emerald-500', dot: 'bg-emerald-500', pill: 'bg-emerald-50 text-emerald-700', bar: 'bg-emerald-500' },
   unqualified: { top: 'border-t-ink-400', dot: 'bg-ink-400', pill: 'bg-ink-100 text-ink-700', bar: 'bg-ink-400' },
   lost: { top: 'border-t-red-400', dot: 'bg-red-500', pill: 'bg-red-50 text-red-700', bar: 'bg-red-400' },
@@ -81,7 +81,7 @@ function getLeadTypeInfo(lead) {
       type: 'contact',
       label: 'Contact Us Query',
       icon: MessageSquare,
-      badgeClass: 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200/80',
+      badgeClass: 'bg-brand-50 text-brand-700 ring-1 ring-brand-200/80',
     }
   }
   if (isProject) {
@@ -592,7 +592,7 @@ export default function PipelinePage() {
             <span className="inline-flex items-center gap-1 rounded bg-sky-50 px-2 py-0.5 font-medium text-sky-700">
               <Sparkles className="h-3 w-3" /> {websiteProjectLeads.length} Enquiries
             </span>
-            <span className="inline-flex items-center gap-1 rounded bg-indigo-50 px-2 py-0.5 font-medium text-indigo-700">
+            <span className="inline-flex items-center gap-1 rounded bg-brand-50 px-2 py-0.5 font-medium text-brand-700">
               <MessageSquare className="h-3 w-3" /> {contactMessagesLeads.length} Contact Msgs
             </span>
           </div>

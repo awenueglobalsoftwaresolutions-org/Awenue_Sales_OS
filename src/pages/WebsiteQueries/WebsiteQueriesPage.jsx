@@ -475,9 +475,9 @@ export default function WebsiteQueriesPage() {
               activeTab === 'contacts' ? 'bg-white text-ink-900 shadow-sm' : 'text-ink-600 hover:text-ink-900'
             }`}
           >
-            <MessageSquare className="h-3.5 w-3.5 text-indigo-600" />
+            <MessageSquare className="h-3.5 w-3.5 text-brand-600" />
             Contact Us Queries
-            <span className={`rounded-full px-1.5 py-0.2 text-[10px] ${activeTab === 'contacts' ? 'bg-indigo-50 text-indigo-700' : 'bg-ink-200 text-ink-700'}`}>
+            <span className={`rounded-full px-1.5 py-0.2 text-[10px] ${activeTab === 'contacts' ? 'bg-brand-50 text-brand-700' : 'bg-ink-200 text-ink-700'}`}>
               {messages.length}
             </span>
           </button>

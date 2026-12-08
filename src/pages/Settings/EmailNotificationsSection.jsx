@@ -159,12 +159,12 @@ export default function EmailNotificationsSection() {
             support@awenue...
           </p>
         </div>
-        <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-4 shadow-sm">
-          <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-indigo-700">
+        <div className="rounded-xl border border-brand-100 bg-brand-50/50 p-4 shadow-sm">
+          <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-brand-700">
             <Receipt className="h-3.5 w-3.5" /> Billing
           </div>
-          <p className="mt-1 text-2xl font-bold text-indigo-900">{stats?.billing_count ?? '—'}</p>
-          <p className="mt-1 truncate text-[11px] text-indigo-600" title="billing@awenueglobalsoftwaresolutions.in">
+          <p className="mt-1 text-2xl font-bold text-brand-900">{stats?.billing_count ?? '—'}</p>
+          <p className="mt-1 truncate text-[11px] text-brand-600" title="billing@awenueglobalsoftwaresolutions.in">
             billing@awenue...
           </p>
         </div>
@@ -270,7 +270,7 @@ export default function EmailNotificationsSection() {
                       </td>
                       <td className="px-2 py-3 whitespace-nowrap">
                         {log.sender_type === 'billing' ? (
-                          <span className="inline-flex items-center gap-1 rounded bg-indigo-50 px-2 py-0.5 font-medium text-indigo-700">
+                          <span className="inline-flex items-center gap-1 rounded bg-brand-50 px-2 py-0.5 font-medium text-brand-700">
                             <Receipt className="h-3 w-3" /> Billing
                           </span>
                         ) : (

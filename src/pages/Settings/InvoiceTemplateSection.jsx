@@ -38,7 +38,7 @@ const SAMPLE_ITEMS = [
 const Toggle = ({ label, checked, onChange }) => (
   <label className="flex items-center justify-between gap-3 rounded-xl border border-ink-100 bg-white px-3 py-2 text-xs font-medium text-ink-700 cursor-pointer hover:border-brand-200">
     <span>{label}</span>
-    <input type="checkbox" className="h-4 w-4 accent-[#087a50]" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+    <input type="checkbox" className="h-4 w-4 accent-brand-600" checked={checked} onChange={(e) => onChange(e.target.checked)} />
   </label>
 )
 

@@ -39,7 +39,7 @@ function ColumnMenu({ visible, onChange }) {
         <div className="absolute z-30 mt-2 w-48 rounded-xl border border-ink-100 bg-white p-2 shadow-lg">
           {AUDIT_COLUMNS.map((c) => (
             <label key={c.key} className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-ink-50">
-              <input type="checkbox" className="accent-[#4b4bc4]" checked={visible.has(c.key)} disabled={visible.has(c.key) && visible.size === 1} onChange={() => onChange(c.key)} />{c.label}
+              <input type="checkbox" className="accent-brand-600" checked={visible.has(c.key)} disabled={visible.has(c.key) && visible.size === 1} onChange={() => onChange(c.key)} />{c.label}
             </label>))}
         </div>)}
     </div>)

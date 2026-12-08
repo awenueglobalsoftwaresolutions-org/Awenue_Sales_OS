@@ -5,17 +5,17 @@
 
 export function EmptyIllustration({ type = 'default', className = 'h-28 w-36' }) {
   const palettes = {
-    leads: { accent: '#5b5bd6', soft: '#eef2ff', mid: '#c7d2fe', badge: '#10b981' },
-    deals: { accent: '#5b5bd6', soft: '#eef2ff', mid: '#c7d2fe', badge: '#f59e0b' },
-    pipeline: { accent: '#4b4bc4', soft: '#eef2ff', mid: '#c7d2fe', badge: '#10b981' },
-    contacts: { accent: '#0284c7', soft: '#e0f2fe', mid: '#bae6fd', badge: '#5b5bd6' },
+    leads: { accent: '#3F7A44', soft: '#F1F9F1', mid: '#C2EDC0', badge: '#10b981' },
+    deals: { accent: '#3F7A44', soft: '#F1F9F1', mid: '#C2EDC0', badge: '#f59e0b' },
+    pipeline: { accent: '#1B2E1E', soft: '#F1F9F1', mid: '#C2EDC0', badge: '#10b981' },
+    contacts: { accent: '#0284c7', soft: '#e0f2fe', mid: '#bae6fd', badge: '#3F7A44' },
     organizations: { accent: '#7c3aed', soft: '#f5f3ff', mid: '#ddd6fe', badge: '#0ea5e9' },
-    tasks: { accent: '#10b981', soft: '#ecfdf5', mid: '#a7f3d0', badge: '#5b5bd6' },
+    tasks: { accent: '#10b981', soft: '#ecfdf5', mid: '#a7f3d0', badge: '#3F7A44' },
     invoices: { accent: '#f59e0b', soft: '#fffbeb', mid: '#fde68a', badge: '#10b981' },
-    activities: { accent: '#5b5bd6', soft: '#eef2ff', mid: '#c7d2fe', badge: '#ec4899' },
-    reports: { accent: '#4b4bc4', soft: '#eef2ff', mid: '#c7d2fe', badge: '#10b981' },
-    search: { accent: '#6b7185', soft: '#eceef3', mid: '#c9ccd6', badge: '#5b5bd6' },
-    default: { accent: '#5b5bd6', soft: '#eef2ff', mid: '#c7d2fe', badge: '#10b981' },
+    activities: { accent: '#3F7A44', soft: '#F1F9F1', mid: '#C2EDC0', badge: '#ec4899' },
+    reports: { accent: '#1B2E1E', soft: '#F1F9F1', mid: '#C2EDC0', badge: '#10b981' },
+    search: { accent: '#6b7185', soft: '#eceef3', mid: '#c9ccd6', badge: '#3F7A44' },
+    default: { accent: '#3F7A44', soft: '#F1F9F1', mid: '#C2EDC0', badge: '#10b981' },
   }
   const p = palettes[type] || palettes.default
 
@@ -72,7 +72,7 @@ export function AuthBackdropArt() {
           <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#dfe2ea" strokeWidth="0.7" />
         </pattern>
         <radialGradient id="auth-glow" cx="50%" cy="35%" r="55%">
-          <stop offset="0%" stopColor="#e0e7ff" stopOpacity="0.85" />
+          <stop offset="0%" stopColor="#E2F4E1" stopOpacity="0.85" />
           <stop offset="100%" stopColor="#f6f7fa" stopOpacity="0" />
         </radialGradient>
       </defs>

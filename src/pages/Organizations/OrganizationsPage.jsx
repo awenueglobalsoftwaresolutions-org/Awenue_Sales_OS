@@ -46,7 +46,7 @@ export default function OrganizationsPage() {
   const columns = [
     { key: 'name', header: 'Organization', sortKey: 'name', render: (o) => (
       <div className="flex items-center gap-2.5">
-        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-violet-50 text-violet-600 ring-1 ring-violet-100" aria-hidden>
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-600 ring-1 ring-brand-100" aria-hidden>
           <Building2 className="h-4 w-4" />
         </span>
         <span className="font-semibold text-ink-900">{o.name}</span>

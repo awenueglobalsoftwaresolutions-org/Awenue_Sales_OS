@@ -20,7 +20,7 @@ export default function NotificationPreferences({ open, onClose, userId }) {
           {NOTIFICATION_TYPES.map(([type, label]) => (
             <li key={type} className="flex items-center justify-between py-2.5">
               <span className="text-sm text-ink-800">{label}</span>
-              <input type="checkbox" aria-label={label} className="h-4 w-4 accent-[#087a50]" checked={prefs[type] !== false} onChange={(e) => toggle(type, e.target.checked)} />
+              <input type="checkbox" aria-label={label} className="h-4 w-4 accent-brand-600" checked={prefs[type] !== false} onChange={(e) => toggle(type, e.target.checked)} />
             </li>))}
         </ul>)}
       <div className="mt-5 flex items-center justify-between rounded-xl bg-ink-50 p-3">

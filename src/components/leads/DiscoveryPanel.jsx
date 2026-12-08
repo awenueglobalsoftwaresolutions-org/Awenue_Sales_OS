@@ -39,7 +39,7 @@ function ProviderSettings({ canManage, providers, reload }) {
               </div>
               {canManage && meta.connected && (
                 <>
-                  <label className="flex items-center gap-2 text-xs"><input type="checkbox" className="accent-[#087a50]" checked={v.enabled ?? p.enabled} onChange={(e) => setEdit((x) => ({ ...x, [p.key]: { ...v, enabled: e.target.checked } }))} />On</label>
+                  <label className="flex items-center gap-2 text-xs"><input type="checkbox" className="accent-brand-600" checked={v.enabled ?? p.enabled} onChange={(e) => setEdit((x) => ({ ...x, [p.key]: { ...v, enabled: e.target.checked } }))} />On</label>
                   <label className="flex items-center gap-2 text-xs">Credit limit<input type="number" min="0" className="input !w-28 !py-1" value={v.limit ?? p.credit_limit} onChange={(e) => setEdit((x) => ({ ...x, [p.key]: { ...v, limit: e.target.value } }))} /></label>
                   {edit[p.key] && <button className="btn-primary !py-1.5 text-xs" onClick={() => save(p)}>Save</button>}
                 </>)}

@@ -466,7 +466,7 @@ function UserAccessControlModal({ user, roles, catalog, isSuperAdmin, onClose, o
                   type="checkbox"
                   checked={exportAllowed}
                   onChange={(e) => { setSelectedPreset(null); setExportAllowed(e.target.checked) }}
-                  className="h-4 w-4 rounded accent-[#4b4bc4]"
+                  className="h-4 w-4 rounded accent-brand-600"
                 />
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
@@ -486,7 +486,7 @@ function UserAccessControlModal({ user, roles, catalog, isSuperAdmin, onClose, o
             <label className="block text-xs font-bold uppercase tracking-wider text-ink-500 mb-1.5">2. Record Visibility Scope (ABAC)</label>
             <div className="space-y-1.5">
               <label className={`flex cursor-pointer items-start gap-2.5 rounded-lg border p-2 text-left transition ${recordScope === 'own' ? 'border-brand-600 bg-brand-50/50 ring-1 ring-brand-600/30' : 'border-ink-200 hover:bg-ink-50'}`}>
-                <input type="radio" name="scope" value="own" checked={recordScope === 'own'} onChange={() => { setSelectedPreset(null); setRecordScope('own') }} className="mt-0.5 accent-[#4b4bc4]" />
+                <input type="radio" name="scope" value="own" checked={recordScope === 'own'} onChange={() => { setSelectedPreset(null); setRecordScope('own') }} className="mt-0.5 accent-brand-600" />
                 <div>
                   <span className="font-semibold text-xs text-ink-900">Strict Own Only</span>
                   <p className="text-[10px] text-ink-500">Only records created by or assigned to them.</p>
@@ -494,7 +494,7 @@ function UserAccessControlModal({ user, roles, catalog, isSuperAdmin, onClose, o
               </label>
 
               <label className={`flex cursor-pointer items-start gap-2.5 rounded-lg border p-2 text-left transition ${recordScope === 'team' ? 'border-brand-600 bg-brand-50/50 ring-1 ring-brand-600/30' : 'border-ink-200 hover:bg-ink-50'}`}>
-                <input type="radio" name="scope" value="team" checked={recordScope === 'team'} onChange={() => { setSelectedPreset(null); setRecordScope('team') }} className="mt-0.5 accent-[#4b4bc4]" />
+                <input type="radio" name="scope" value="team" checked={recordScope === 'team'} onChange={() => { setSelectedPreset(null); setRecordScope('team') }} className="mt-0.5 accent-brand-600" />
                 <div>
                   <span className="font-semibold text-xs text-ink-900">Direct Team Scope</span>
                   <p className="text-[10px] text-ink-500">Own records plus direct reports reporting to them.</p>
@@ -502,7 +502,7 @@ function UserAccessControlModal({ user, roles, catalog, isSuperAdmin, onClose, o
               </label>
 
               <label className={`flex cursor-pointer items-start gap-2.5 rounded-lg border p-2 text-left transition ${recordScope === 'all' ? 'border-brand-600 bg-brand-50/50 ring-1 ring-brand-600/30' : 'border-ink-200 hover:bg-ink-50'}`}>
-                <input type="radio" name="scope" value="all" checked={recordScope === 'all'} onChange={() => { setSelectedPreset(null); setRecordScope('all') }} className="mt-0.5 accent-[#4b4bc4]" />
+                <input type="radio" name="scope" value="all" checked={recordScope === 'all'} onChange={() => { setSelectedPreset(null); setRecordScope('all') }} className="mt-0.5 accent-brand-600" />
                 <div>
                   <span className="font-semibold text-xs text-ink-900">Entire Workspace</span>
                   <p className="text-[10px] text-ink-500">Company-wide records (subject to role permissions).</p>
@@ -579,7 +579,7 @@ function UserAccessControlModal({ user, roles, catalog, isSuperAdmin, onClose, o
                     type="checkbox"
                     checked={checked}
                     onChange={() => toggleModule(mod)}
-                    className="h-3.5 w-3.5 rounded accent-[#4b4bc4]"
+                    className="h-3.5 w-3.5 rounded accent-brand-600"
                   />
                 </label>
               )
@@ -598,7 +598,7 @@ function UserAccessControlModal({ user, roles, catalog, isSuperAdmin, onClose, o
               <Sliders className="h-3.5 w-3.5 text-brand-600" />
               <span>4. Advanced Permission Overrides (PBAC - Optional)</span>
               {overrides.size > 0 && (
-                <span className="rounded-full bg-violet-100 text-violet-800 px-2 py-0.5 text-[10px] font-bold">
+                <span className="rounded-full bg-brand-100 text-brand-800 px-2 py-0.5 text-[10px] font-bold">
                   {overrides.size} Custom Override{overrides.size > 1 ? 's' : ''}
                 </span>
               )}
@@ -726,7 +726,7 @@ function UserAccessControlModal({ user, roles, catalog, isSuperAdmin, onClose, o
               Export: {exportAllowed ? 'Allowed' : 'Blocked'}
             </span>
             {overrides.size > 0 && (
-              <span className="rounded bg-violet-50 text-violet-800 px-2 py-0.5 font-medium border border-violet-200 shadow-2xs">
+              <span className="rounded bg-brand-50 text-brand-800 px-2 py-0.5 font-medium border border-brand-200 shadow-2xs">
                 {overrides.size} PBAC Overrides
               </span>
             )}
@@ -882,7 +882,7 @@ export default function UsersSection() {
                           {/* ABAC Scope Badges */}
                           <div className="flex flex-wrap gap-1 text-[10px]">
                             {u.record_scope && u.record_scope !== 'all' && (
-                              <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-indigo-700 font-semibold">
+                              <span className="rounded bg-brand-50 px-1.5 py-0.5 text-brand-700 font-semibold">
                                 Scope: {u.record_scope}
                               </span>
                             )}

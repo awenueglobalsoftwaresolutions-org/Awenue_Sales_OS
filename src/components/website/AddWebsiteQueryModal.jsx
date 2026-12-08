@@ -95,7 +95,7 @@ export default function AddWebsiteQueryModal({ open, defaultType = 'enquiries', 
             activeType === 'contacts' ? 'bg-white text-ink-900 shadow-sm' : 'text-ink-600 hover:text-ink-900'
           }`}
         >
-          <MessageSquare className="h-3.5 w-3.5 text-indigo-600" />
+          <MessageSquare className="h-3.5 w-3.5 text-brand-600" />
           Contact Us Query
         </button>
       </div>

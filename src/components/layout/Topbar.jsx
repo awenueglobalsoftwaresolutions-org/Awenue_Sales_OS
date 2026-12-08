@@ -50,9 +50,9 @@ function Dropdown({ button, children, className = 'w-60' }) {
 const QUICK_ADD = [
   { perm: 'leads.create', label: 'Lead', to: '/leads', icon: UserPlus, tone: 'text-blue-600 bg-blue-50 ring-blue-200/70' },
   { perm: 'deals.create', label: 'Deal', to: '/deals', icon: Handshake, tone: 'text-amber-600 bg-amber-50 ring-amber-200/70' },
-  { perm: 'tasks.create', label: 'Task', to: '/tasks', icon: CheckSquare, tone: 'text-violet-600 bg-violet-50 ring-violet-200/70' },
+  { perm: 'tasks.create', label: 'Task', to: '/tasks', icon: CheckSquare, tone: 'text-brand-600 bg-brand-50 ring-brand-200/70' },
   { perm: 'contacts.create', label: 'Contact', to: '/contacts', icon: Contact, tone: 'text-emerald-600 bg-emerald-50 ring-emerald-200/70' },
-  { perm: 'organizations.create', label: 'Organization', to: '/organizations', icon: Building2, tone: 'text-indigo-600 bg-indigo-50 ring-indigo-200/70' },
+  { perm: 'organizations.create', label: 'Organization', to: '/organizations', icon: Building2, tone: 'text-brand-600 bg-brand-50 ring-brand-200/70' },
   { perm: 'invoices.create', label: 'Invoice', to: '/invoices', icon: Receipt, tone: 'text-sky-600 bg-sky-50 ring-sky-200/70' },
 ]
 

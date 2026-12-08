@@ -230,7 +230,7 @@ export default function RolesSection() {
                                 {key ? (
                                   <input
                                     type="checkbox"
-                                    className="h-4 w-4 rounded accent-[#4b4bc4] cursor-pointer"
+                                    className="h-4 w-4 rounded accent-brand-600 cursor-pointer"
                                     disabled={locked || saving}
                                     checked={draft.has(key)}
                                     onChange={() => toggle(key)}

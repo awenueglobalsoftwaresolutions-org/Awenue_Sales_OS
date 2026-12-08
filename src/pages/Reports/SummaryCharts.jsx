@@ -1,7 +1,7 @@
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { fmtDateTimeTz } from '../../lib/tz'
 
-const C = { brand: '#5b5bd6', green: '#10b981', red: '#f87171', amber: '#f59e0b' }
+const C = { brand: '#3F7A44', green: '#10b981', red: '#f87171', amber: '#f59e0b' }
 const TOOLTIP_STYLE = {
   borderRadius: '12px',
   border: '1px solid #eceef3',
@@ -30,8 +30,8 @@ export default function SummaryCharts({ summary, tz }) {
           <BarChart data={days} margin={{ bottom: 16 }}>
             <defs>
               <linearGradient id="auditDayGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#5b5bd6" stopOpacity={1} />
-                <stop offset="100%" stopColor="#818cf8" stopOpacity={0.75} />
+                <stop offset="0%" stopColor="#3F7A44" stopOpacity={1} />
+                <stop offset="100%" stopColor="#6BAA6F" stopOpacity={0.75} />
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eceef3" />

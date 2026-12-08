@@ -22,9 +22,9 @@ const TONES = {
     bar: 'bg-emerald-500',
   },
   violet: {
-    icon: 'bg-violet-50 text-violet-600 ring-violet-200/80',
-    border: 'border-violet-200/80 hover:border-violet-300',
-    bar: 'bg-violet-500',
+    icon: 'bg-brand-50 text-brand-600 ring-brand-200/80',
+    border: 'border-brand-200/80 hover:border-brand-300',
+    bar: 'bg-brand-500',
   },
   red: {
     icon: 'bg-red-50 text-red-600 ring-red-200/80',

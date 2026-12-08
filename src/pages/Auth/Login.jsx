@@ -26,22 +26,22 @@ function WaveGraphic({ className = '', flipped = false }) {
       <defs>
         {/* Soft mint backdrop ambient glow */}
         <linearGradient id={`${prefix}-ambient`} x1="100%" y1="100%" x2="20%" y2="20%">
-          <stop offset="0%" stopColor="#00B84A" stopOpacity="0.25" />
+          <stop offset="0%" stopColor="#3F7A44" stopOpacity="0.25" />
           <stop offset="50%" stopColor="#86EFAC" stopOpacity="0.16" />
-          <stop offset="100%" stopColor="#EAFBF1" stopOpacity="0.0" />
+          <stop offset="100%" stopColor="#E2F4E1" stopOpacity="0.0" />
         </linearGradient>
 
         {/* Translucent mint flowing ribbon */}
         <linearGradient id={`${prefix}-mint`} x1="100%" y1="100%" x2="10%" y2="20%">
           <stop offset="0%" stopColor="#86EFAC" stopOpacity="0.65" />
           <stop offset="55%" stopColor="#34D399" stopOpacity="0.45" />
-          <stop offset="100%" stopColor="#EAFBF1" stopOpacity="0.05" />
+          <stop offset="100%" stopColor="#E2F4E1" stopOpacity="0.05" />
         </linearGradient>
 
         {/* Primary vibrant 3D green ribbon */}
         <linearGradient id={`${prefix}-primary`} x1="100%" y1="100%" x2="10%" y2="20%">
-          <stop offset="0%" stopColor="#008B3A" />
-          <stop offset="35%" stopColor="#00B84A" />
+          <stop offset="0%" stopColor="#1B2E1E" />
+          <stop offset="35%" stopColor="#3F7A44" />
           <stop offset="75%" stopColor="#22C55E" />
           <stop offset="100%" stopColor="#4ADE80" />
         </linearGradient>
@@ -49,8 +49,8 @@ function WaveGraphic({ className = '', flipped = false }) {
         {/* Foreground crest fold */}
         <linearGradient id={`${prefix}-crest`} x1="100%" y1="80%" x2="20%" y2="0%">
           <stop offset="0%" stopColor="#00662A" />
-          <stop offset="50%" stopColor="#008B3A" />
-          <stop offset="100%" stopColor="#00B84A" />
+          <stop offset="50%" stopColor="#1B2E1E" />
+          <stop offset="100%" stopColor="#3F7A44" />
         </linearGradient>
       </defs>
 
@@ -201,7 +201,7 @@ export default function Login() {
 
         {/* Card Header */}
         <div className="text-center mb-7 sm:mb-8">
-          <h1 className="text-2xl sm:text-[30px] font-extrabold text-[#071A35] tracking-tight">
+          <h1 className="text-2xl sm:text-[30px] font-extrabold text-[#0B100B] tracking-tight">
             Welcome Back!
           </h1>
           <p className="mt-1 text-sm sm:text-[15px] text-[#647084]">
@@ -240,9 +240,9 @@ export default function Login() {
           <div>
             <label
               htmlFor="email"
-              className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#071A35] mb-2"
+              className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#0B100B] mb-2"
             >
-              <Mail className="h-4 w-4 text-[#00B84A] stroke-[2.2]" />
+              <Mail className="h-4 w-4 text-[#3F7A44] stroke-[2.2]" />
               <span>Email</span>
             </label>
             <input
@@ -251,10 +251,10 @@ export default function Login() {
               autoComplete="email"
               placeholder="Enter your email"
               {...register('email')}
-              className={`w-full rounded-xl border bg-white px-4 py-3 text-sm text-[#071A35] placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#00B84A]/20 transition ${
+              className={`w-full rounded-xl border bg-white px-4 py-3 text-sm text-[#0B100B] placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#3F7A44]/20 transition ${
                 errors.email
                   ? 'border-red-400 focus:border-red-500'
-                  : 'border-[#E4E9EF] focus:border-[#00B84A]'
+                  : 'border-[#E4E9EF] focus:border-[#3F7A44]'
               }`}
             />
             {errors.email && (
@@ -269,14 +269,14 @@ export default function Login() {
             <div className="flex items-center justify-between mb-2">
               <label
                 htmlFor="password"
-                className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#071A35]"
+                className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#0B100B]"
               >
-                <Lock className="h-4 w-4 text-[#00B84A] stroke-[2.2]" />
+                <Lock className="h-4 w-4 text-[#3F7A44] stroke-[2.2]" />
                 <span>Password</span>
               </label>
               <Link
                 to="/forgot-password"
-                className="text-xs font-semibold text-[#00B84A] hover:text-[#008B3A] transition-colors"
+                className="text-xs font-semibold text-[#3F7A44] hover:text-[#1B2E1E] transition-colors"
               >
                 Forgot password?
               </Link>
@@ -288,16 +288,16 @@ export default function Login() {
                 autoComplete="current-password"
                 placeholder="Enter your password"
                 {...register('password')}
-                className={`w-full rounded-xl border bg-white px-4 py-3 pr-11 text-sm text-[#071A35] placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#00B84A]/20 transition ${
+                className={`w-full rounded-xl border bg-white px-4 py-3 pr-11 text-sm text-[#0B100B] placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#3F7A44]/20 transition ${
                   errors.password
                     ? 'border-red-400 focus:border-red-500'
-                    : 'border-[#E4E9EF] focus:border-[#00B84A]'
+                    : 'border-[#E4E9EF] focus:border-[#3F7A44]'
                 }`}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#071A35] transition p-1"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#0B100B] transition p-1"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -314,7 +314,7 @@ export default function Login() {
           <button
             type="submit"
             disabled={isSubmitting || isGoogleLoading}
-            className="w-full mt-2 py-3.5 px-4 rounded-xl font-bold text-white text-sm sm:text-base bg-gradient-to-r from-[#008B3A] to-[#00B84A] hover:opacity-95 active:scale-[0.99] shadow-md shadow-[#00B84A]/20 disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none transition-all flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full mt-2 py-3.5 px-4 rounded-xl font-bold text-white text-sm sm:text-base bg-gradient-to-r from-brand-800 to-brand-500 hover:opacity-95 active:scale-[0.99] shadow-md shadow-[#3F7A44]/20 disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none transition-all flex items-center justify-center gap-2 cursor-pointer"
           >
             {isSubmitting && <Loader2 className="h-4 w-4 animate-spin text-white" />}
             <span>Sign In</span>
@@ -338,7 +338,7 @@ export default function Login() {
           type="button"
           onClick={handleGoogleSignIn}
           disabled={isSubmitting || isGoogleLoading}
-          className="w-full py-3 px-4 rounded-xl font-semibold text-xs sm:text-sm text-[#071A35] bg-white border border-[#E4E9EF] hover:border-gray-300 hover:bg-gray-50/80 active:scale-[0.99] shadow-2xs disabled:opacity-60 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2.5 cursor-pointer"
+          className="w-full py-3 px-4 rounded-xl font-semibold text-xs sm:text-sm text-[#0B100B] bg-white border border-[#E4E9EF] hover:border-gray-300 hover:bg-gray-50/80 active:scale-[0.99] shadow-2xs disabled:opacity-60 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2.5 cursor-pointer"
         >
           {isGoogleLoading ? (
             <Loader2 className="h-4 w-4 animate-spin text-gray-500" />

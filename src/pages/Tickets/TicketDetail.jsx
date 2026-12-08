@@ -124,7 +124,7 @@ export default function TicketDetail({ ticketId, onClose, onChanged }) {
                 <form onSubmit={postRemark} className="space-y-2 rounded-2xl border border-ink-100 p-4">
                   <textarea rows={2} className="input" value={remark} onChange={(e) => setRemark(e.target.value)} placeholder="Add a remark for the team, or a follow-up for the client" aria-label="Add a remark" />
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <label className="flex items-center gap-2 text-sm text-ink-700"><input type="checkbox" className="accent-[#087a50]" checked={toClient} onChange={(e) => setToClient(e.target.checked)} />Send to the client by email</label>
+                    <label className="flex items-center gap-2 text-sm text-ink-700"><input type="checkbox" className="accent-brand-600" checked={toClient} onChange={(e) => setToClient(e.target.checked)} />Send to the client by email</label>
                     <button className="btn-primary !py-2" disabled={busy || !remark.trim()}>{toClient ? 'Send update' : 'Add internal note'}</button>
                   </div>
                 </form>)}

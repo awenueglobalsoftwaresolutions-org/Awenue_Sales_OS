@@ -47,7 +47,7 @@ function SectionHeading({ title, subtitle, action }) {
 const LIST_ICON_TONES = {
   brand: 'bg-brand-50 text-brand-600 ring-1 ring-brand-200/80',
   amber: 'bg-amber-50 text-amber-600 ring-1 ring-amber-200/80',
-  violet: 'bg-violet-50 text-violet-600 ring-1 ring-violet-200/80',
+  violet: 'bg-brand-50 text-brand-600 ring-1 ring-brand-200/80',
   emerald: 'bg-emerald-50 text-emerald-600 ring-emerald-200/80',
 }
 
@@ -97,7 +97,7 @@ export default function Dashboard() {
   return (
     <div className="w-full space-y-5 animate-fade-up">
       {/* 1. Page Header & Vibrant Hero Banner */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-brand-600 via-indigo-600 to-sky-600 p-5 sm:p-6 lg:p-7 text-white shadow-lg shadow-brand-500/15">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-brand-900 via-brand-800 to-brand-500 p-5 sm:p-6 lg:p-7 text-white shadow-lg shadow-brand-500/15">
         <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl lg:text-3xl">
@@ -326,7 +326,7 @@ export default function Dashboard() {
           <section className="surface-card flex h-full flex-col p-4 sm:p-5">
             <div className="mb-3.5 flex items-center justify-between gap-2">
               <h3 className="flex items-center gap-2 text-sm font-semibold text-ink-900">
-                <span className="grid h-7 w-7 place-items-center rounded-lg bg-violet-50 text-violet-600 ring-1 ring-violet-200/80" aria-hidden>
+                <span className="grid h-7 w-7 place-items-center rounded-lg bg-brand-50 text-brand-600 ring-1 ring-brand-200/80" aria-hidden>
                   <ActivityIcon className="h-4 w-4" />
                 </span>
                 Recent activities
@@ -355,7 +355,7 @@ export default function Dashboard() {
                   )
                   return (
                     <li key={a.id} className="relative flex items-start gap-3 pl-0.5">
-                      <span className="relative z-10 grid h-7 w-7 shrink-0 place-items-center rounded-full border border-violet-100 bg-violet-50 text-violet-600">
+                      <span className="relative z-10 grid h-7 w-7 shrink-0 place-items-center rounded-full border border-brand-100 bg-brand-50 text-brand-600">
                         <Icon className="h-3.5 w-3.5" aria-hidden />
                       </span>
                       {to ? (

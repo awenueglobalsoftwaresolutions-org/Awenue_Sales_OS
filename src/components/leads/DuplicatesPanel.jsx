@@ -61,7 +61,7 @@ export default function DuplicatesPanel() {
             <ul className="divide-y divide-ink-100">
               {g.rows.map((r) => (
                 <li key={r.record_id} className="flex items-center gap-3 py-2.5">
-                  {canMerge && <input type="radio" name={`keep-${g.key}`} aria-label={`Keep ${r.label}`} checked={keepId === r.record_id} onChange={() => setKeep((k) => ({ ...k, [g.key]: r.record_id }))} className="accent-[#087a50]" />}
+                  {canMerge && <input type="radio" name={`keep-${g.key}`} aria-label={`Keep ${r.label}`} checked={keepId === r.record_id} onChange={() => setKeep((k) => ({ ...k, [g.key]: r.record_id }))} className="accent-brand-600" />}
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-ink-900">{r.label || 'Unnamed lead'}{keepId === r.record_id && canMerge ? <span className="ml-2 text-xs font-normal text-brand-700">will be kept</span> : null}</p>
                     <p className="truncate text-xs text-ink-500">{r.detail || '—'} · created {fmtDate(r.created_at)}</p>
