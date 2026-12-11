@@ -85,12 +85,33 @@ async function getOrCreateWorkspace(supabase) {
 }
 
 export default async function handler(req, res) {
+  const origin = req.headers.origin || ''
+  const allowedOrigins = [
+    'https://www.awenueglobalsoftwaresolutions.in',
+    'https://awenueglobalsoftwaresolutions.in',
+    'https://sales.awenueglobalsoftwaresolutions.in',
+    'https://awenuesalesos.vercel.app',
+  ]
+  if (allowedOrigins.includes(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin)
+  } else {
+    res.setHeader('Access-Control-Allow-Origin', 'https://www.awenueglobalsoftwaresolutions.in')
+  }
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS')
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-crm-key, x-api-key, Authorization')
+
+  if (req.method === 'OPTIONS') {
+    return res.status(204).end()
+  }
+
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed. Use POST.' })
   }
 
   const { apiKey } = getWebsiteEnv()
-  const rawKey = req.headers['x-crm-key'] || req.headers['x-api-key'] || ''
+  const authHeader = req.headers.authorization || ''
+  const bearerKey = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : ''
+  const rawKey = req.headers['x-crm-key'] || req.headers['x-api-key'] || bearerKey || ''
   const reqKey = String(rawKey).trim().replace(/^["']|["']$/g, '')
   const validKey = String(apiKey).trim().replace(/^["']|["']$/g, '')
 

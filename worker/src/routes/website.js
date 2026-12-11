@@ -122,8 +122,10 @@ async function resolveWorkspace(admin) {
 
 // POST /website/webhook and POST /api/website/webhook
 export async function webhook(request, env) {
-  const expectedKey = String(env.AWENUE_WEBSITE_API_KEY || env.ADMIN_API_KEY || '').trim().replace(/^["']|["']$/g, '')
-  const reqKey = String(request.headers.get('x-crm-key') || request.headers.get('x-api-key') || '').trim().replace(/^["']|["']$/g, '')
+  const expectedKey = String(env.CRM_API_KEY || env.AWENUE_WEBSITE_API_KEY || env.ADMIN_API_KEY || '').trim().replace(/^["']|["']$/g, '')
+  const authHeader = request.headers.get('authorization') || ''
+  const bearerKey = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : ''
+  const reqKey = String(request.headers.get('x-crm-key') || request.headers.get('x-api-key') || bearerKey || '').trim().replace(/^["']|["']$/g, '')
 
   if (!expectedKey || reqKey !== expectedKey) {
     throw new HttpError(401, 'Unauthorized. Invalid API key.')
