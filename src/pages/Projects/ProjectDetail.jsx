@@ -123,7 +123,7 @@ function RemindersTab({ projectId, workspaceId, userId, canEdit, canManage }) {
         <form onSubmit={save} className="space-y-4">
           <Field label="Title" required><input className="input" {...form.register('title', { required: true })} /></Field>
           <Field label="Description"><textarea rows={2} className="input" {...form.register('description')} /></Field>
-          <div className="grid grid-cols-2 gap-3"><Field label="Due date"><input type="date" className="input" {...form.register('due_date')} /></Field>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2"><Field label="Due date"><input type="date" className="input" {...form.register('due_date')} /></Field>
             <Field label="Priority"><select className="input" {...form.register('priority')}>{PRIORITY_OPTIONS.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}</select></Field></div>
           <FormFooter busy={form.formState.isSubmitting} onCancel={() => setAdding(false)} label="Add reminder" />
         </form>
@@ -172,10 +172,10 @@ export default function ProjectDetail() {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <Link to="/projects" className="inline-flex items-center gap-1 text-sm text-ink-500 hover:text-ink-900"><ChevronLeft className="h-4 w-4" />Projects</Link>
-      <div className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-ink-100 bg-white p-6 shadow-card">
+      <div className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-ink-100 bg-white p-4 shadow-card sm:p-6">
         <div className="min-w-0 flex-1">
           <p className="font-mono text-xs text-ink-500">PRJ-{String(p.project_number).padStart(4, '0')}</p>
-          <h1 className="text-2xl font-bold tracking-tight text-ink-900">{p.name}</h1>
+          <h1 className="text-xl font-bold tracking-tight text-ink-900 sm:text-2xl">{p.name}</h1>
           <p className="mt-1 text-sm text-ink-600">Client: <Link to={`/organizations/${p.organization?.id}?tab=projects`} className="font-medium text-brand-700 hover:underline">{p.organization?.name}</Link></p>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <Badge tone={STATUS_TONE[p.status]}>{label(PROJECT_STATUSES, p.status)}</Badge>
@@ -184,7 +184,7 @@ export default function ProjectDetail() {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {canEdit && <select aria-label="Project status" className="input !w-auto" value={p.status} onChange={(e) => updateProject(p.id, { status: e.target.value }).then(() => { toast.success('Status updated'); reload() }).catch((err) => toast.error(friendlyError(err)))}>
+          {canEdit && <select aria-label="Project status" className="input w-full sm:!w-auto" value={p.status} onChange={(e) => updateProject(p.id, { status: e.target.value }).then(() => { toast.success('Status updated'); reload() }).catch((err) => toast.error(friendlyError(err)))}>
             {PROJECT_STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}</select>}
           {canEdit && <button className="btn-outline" onClick={() => setEditing(true)}><Pencil className="h-4 w-4" />Edit</button>}
           {can('projects.delete') && <button className="btn-outline !text-red-600" onClick={() => setDeleting(true)}><Trash2 className="h-4 w-4" />Delete</button>}

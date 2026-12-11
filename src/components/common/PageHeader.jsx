@@ -8,7 +8,7 @@ export default function PageHeader({ title, subtitle, actions, icon: Icon }) {
           </div>
         )}
         <div className="min-w-0">
-          <h1 className="truncate text-2xl font-bold tracking-tight text-ink-900">{title}</h1>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-ink-900 break-words">{title}</h1>
           {subtitle && <p className="mt-0.5 text-sm text-ink-500">{subtitle}</p>}
         </div>
       </div>

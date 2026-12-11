@@ -228,7 +228,7 @@ export default function InvoiceDetail() {
         </div>)}
 
       {isUpdatedAfterSend && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 flex items-center justify-between gap-3 shadow-sm">
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
           <div className="flex items-center gap-2">
             <AlertCircle className="h-5 w-5 text-amber-600 shrink-0" />
             <div>
@@ -250,8 +250,8 @@ export default function InvoiceDetail() {
 
       <div className="grid gap-5 lg:grid-cols-3">
         <section className="lg:col-span-2 space-y-4">
-          <div className="rounded-xl border border-ink-100 bg-white p-5 shadow-card">
-            <div className="mb-4 grid grid-cols-2 gap-4 text-sm">
+          <div className="rounded-xl border border-ink-100 bg-white p-4 shadow-card sm:p-5">
+            <div className="mb-4 grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
               <div>
                 <p className="text-xs text-ink-500">From</p>
                 <p className="font-semibold text-ink-900">{d.issuer?.company_name || 'AWENUE Global Software Solutions'}</p>
@@ -262,7 +262,8 @@ export default function InvoiceDetail() {
               </div>
               <div><p className="text-xs text-ink-500">To</p><p className="font-semibold">{d.bill_to_name}</p>{d.bill_to_address && <p className="text-xs text-ink-500">{d.bill_to_address}</p>}{d.bill_to_email && <p className="text-xs text-ink-500">{d.bill_to_email}</p>}</div>
             </div>
-            <table className="w-full text-sm">
+            <div className="-mx-2 overflow-x-auto px-2">
+              <table className="w-full min-w-[480px] text-sm">
               <thead className="border-b border-ink-100 text-xs font-semibold text-ink-500">
                 <tr>
                   <th className="pb-2 text-left w-10">No.</th>
@@ -291,6 +292,7 @@ export default function InvoiceDetail() {
                 ))}
               </tbody>
             </table>
+            </div>
             <div className="mt-4 flex justify-end"><div className="w-72 space-y-1.5 text-sm">
               <div className="flex justify-between"><span className="text-ink-500">Subtotal</span><span>{fmtMoney(d.subtotal, d.currency)}</span></div>
               {Number(d.discount_total) > 0 && <div className="flex justify-between"><span className="text-ink-500">Item-level discounts</span><span className="text-emerald-600">−{fmtMoney(d.discount_total, d.currency)}</span></div>}

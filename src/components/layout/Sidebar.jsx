@@ -53,7 +53,7 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onCloseMobile
             )}
           </Link>
 
-          <button className="btn-ghost !p-1.5 lg:hidden" onClick={onCloseMobile} aria-label="Close menu">
+          <button className="btn-ghost min-h-[40px] min-w-[40px] !p-2 lg:hidden" onClick={onCloseMobile} aria-label="Close menu">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -82,7 +82,7 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onCloseMobile
                         title={!wide ? label : undefined}
                         onClick={onCloseMobile}
                         className={({ isActive }) =>
-                          `group relative flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] font-medium transition duration-150
+                          `group relative flex items-center gap-2.5 rounded-xl px-2.5 py-2.5 lg:py-2 text-[13px] font-medium transition duration-150
                            ${isActive
                             ? 'bg-brand-50/90 font-semibold text-brand-700 ring-1 ring-brand-200/70 shadow-xs'
                             : 'text-ink-600 hover:bg-ink-50/90 hover:text-ink-900'} ${!wide ? 'justify-center !px-1.5' : ''}`

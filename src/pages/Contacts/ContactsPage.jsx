@@ -61,7 +61,7 @@ export default function ContactsPage() {
     <div className="w-full space-y-5 animate-fade-up">
       <PageHeader title="Contacts" subtitle="People at the organizations you sell to" icon={Contact} actions={<><CsvTools entity="contacts" list={list} />{addButton}</>} />
       <FilterBar search={list.search} onSearch={list.setSearch} placeholder="Search name, email, phone" isFiltered={list.isFiltered} onClear={list.clearFilters}>
-        <select className="input !w-auto max-w-[220px]" value={list.filters.organization_id || ''} onChange={(e) => list.setFilter('organization_id', e.target.value)} aria-label="Filter by organization">
+        <select className="input w-full sm:!w-auto sm:max-w-[220px]" value={list.filters.organization_id || ''} onChange={(e) => list.setFilter('organization_id', e.target.value)} aria-label="Filter by organization">
           <option value="">Any organization</option>
           {(orgs.data || []).map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
         </select>

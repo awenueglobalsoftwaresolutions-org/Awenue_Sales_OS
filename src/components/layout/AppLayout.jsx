@@ -26,7 +26,7 @@ export default function AppLayout() {
       <div className="flex min-w-0 flex-1 lg:w-[85%] flex-col">
         <Topbar onOpenMobile={() => setMobileOpen(true)} />
         {profile?.must_change_password && <p role="alert" className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-sm text-amber-900">You're using a temporary password. <Link className="font-semibold underline" to="/settings?tab=account">Choose your own now</Link>.</p>}
-        <main className="thin-scrollbar flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6 lg:px-7 lg:py-6"><Outlet /></main>
+        <main className="thin-scrollbar flex-1 overflow-y-auto overflow-x-hidden px-3.5 py-4 sm:px-6 sm:py-6 lg:px-7 lg:py-6"><Outlet /></main>
       </div>
     </div>
   )

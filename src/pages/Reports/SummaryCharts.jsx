@@ -82,7 +82,7 @@ export default function SummaryCharts({ summary, tz }) {
       </WRAP>
 
       <WRAP title="Recent sign-ins and logouts">
-        <div className="h-full overflow-y-auto">
+        <div className="h-full overflow-auto">
           {auth.length ? (
             <table className="w-full text-xs">
               <thead className="sticky top-0 bg-white text-ink-500">

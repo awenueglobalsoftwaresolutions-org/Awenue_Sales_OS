@@ -34,8 +34,8 @@ export default function ConvertLeadModal({ lead, onClose, onDone }) {
         <FormError message={formError} />
         <div className="space-y-4">
           <Field label="Deal title" required error={errors.title?.message}><input className="input" {...register('title')} /></Field>
-          <div className="grid grid-cols-3 gap-3">
-            <Field label="Deal value" error={errors.value?.message} className="col-span-2"><input type="number" step="any" min="0" className="input" {...register('value')} /></Field>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <Field label="Deal value" error={errors.value?.message} className="sm:col-span-2"><input type="number" step="any" min="0" className="input" {...register('value')} /></Field>
             <Field label="Currency"><select className="input" {...register('currency')}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select></Field>
           </div>
         </div>

@@ -38,7 +38,7 @@ function Dropdown({ button, children, className = 'w-60' }) {
         <div
           role="menu"
           onClick={() => setOpen(false)}
-          className={`absolute right-0 z-50 mt-2 ${className} animate-fade-up rounded-2xl border border-ink-100 bg-white p-1.5 shadow-pop ring-1 ring-ink-900/5`}
+          className={`absolute right-0 z-50 mt-2 ${className} max-w-[calc(100vw-1.5rem)] animate-fade-up rounded-2xl border border-ink-100 bg-white p-1.5 shadow-pop ring-1 ring-ink-900/5`}
         >
           {children}
         </div>
@@ -93,11 +93,11 @@ export default function Topbar({ onOpenMobile }) {
   }
 
   return (
-    <header className="relative z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-ink-100 bg-white/95 px-3.5 backdrop-blur-md sm:px-6">
+    <header className="relative z-30 flex h-14 shrink-0 items-center justify-between gap-2 sm:gap-3 border-b border-ink-100 bg-white/95 px-3 backdrop-blur-md sm:px-6">
       {/* Left side: Mobile trigger + Mobile logo + Breadcrumb context + Search */}
-      <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3.5">
+      <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3.5">
         <button
-          className="btn-ghost shrink-0 !p-2 text-ink-600 hover:bg-ink-100/70 hover:text-ink-900 lg:hidden"
+          className="btn-ghost shrink-0 min-h-[40px] min-w-[40px] !p-2 text-ink-600 hover:bg-ink-100/70 hover:text-ink-900 lg:hidden"
           onClick={onOpenMobile}
           aria-label="Open menu"
         >
@@ -151,7 +151,7 @@ export default function Topbar({ onOpenMobile }) {
             button={(toggle) => (
               <button
                 onClick={toggle}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs ring-1 ring-brand-700/20 transition duration-150 hover:bg-brand-700 hover:shadow active:scale-[0.98] sm:px-3.5"
+                className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-2.5 py-1.5 text-xs font-semibold text-white shadow-xs ring-1 ring-brand-700/20 transition duration-150 hover:bg-brand-700 hover:shadow active:scale-[0.98] sm:px-3.5"
               >
                 <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
                 <span className="hidden sm:inline">Quick add</span>
