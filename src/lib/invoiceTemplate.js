@@ -225,31 +225,32 @@ export function renderInvoice(doc, invoice, items, assets = {}) {
     })
   }
 
-  // Right Column: COMPANY STAMP + AUTHORIZED SIGNATURE
-  const stampX = 310
-  const sigX = 420
-  text('COMPANY STAMP', stampX, cy, { style: 'bold', size: 9, track: EM_TRACK, color: MUTED })
-  text('AUTHORIZED SIGNATURE', sigX, cy, { style: 'bold', size: 9, track: EM_TRACK, color: MUTED })
+  // Right Column: COMPANY STAMP with AUTHORIZED SIGNATURE centered on top
+  const rightBoxX = 340
+  const rightCenterX = (rightBoxX + X1) / 2
+  text('AUTHORIZED SIGNATURE', rightBoxX, cy, { style: 'bold', size: 9, track: EM_TRACK, color: MUTED })
 
   if (sealOn && assets.seal) {
     const sg = assets.seal
-    const sw = Math.min(72 * SIZE_SCALE[cfg.seal.size], 80)
+    const sw = Math.min(82 * SIZE_SCALE[cfg.seal.size], 92)
     const sh = sw * sg.h / sg.w
-    try { doc.addImage(sg.data, sg.format, stampX, cy + 8, sw, sh) } catch {}
+    try { doc.addImage(sg.data, sg.format, rightCenterX - sw / 2, cy + 8, sw, sh) } catch {}
   } else {
     doc.setDrawColor(210, 214, 220)
-    doc.rect(stampX, cy + 10, 74, 52)
+    doc.rect(rightCenterX - 42, cy + 10, 84, 54)
   }
 
   if (sigOn && assets.signature) {
     const g = assets.signature
-    const sc = Math.min(96 * f / g.w, 44 * f / g.h)
-    try { doc.addImage(g.data, g.format, sigX, cy + 8, g.w * sc, g.h * sc) } catch {}
+    const sc = Math.min(110 * f / g.w, 48 * f / g.h)
+    const gw = g.w * sc
+    const gh = g.h * sc
+    try { doc.addImage(g.data, g.format, rightCenterX - gw / 2, cy + 14 + (46 - gh) / 2, gw, gh) } catch {}
   }
-  rule(sigX, X1, cy + 56)
-  text('Authorized Signatory', sigX, cy + 68, { style: 'bold', size: 8.5 })
+  rule(rightBoxX + 10, X1, cy + 68)
+  text('Authorized Signatory', rightBoxX + 10, cy + 80, { style: 'bold', size: 8.5 })
   if (issuer?.name) {
-    text(issuer.name, sigX, cy + 79, { size: 8, color: MUTED })
+    text(issuer.name, rightBoxX + 10, cy + 91, { size: 8, color: MUTED })
   }
 
   cy += sigBlockH + 16
