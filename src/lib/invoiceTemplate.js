@@ -192,16 +192,7 @@ export function renderInvoice(doc, invoice, items, assets = {}) {
   const after = paid > 0 ? [['AMOUNT PAID', money(-paid, cur, true)], ['BALANCE DUE', money(calc.total - paid, cur, true)]] : []
   const totalsH = rows.length * SUM_H + BAR_H + after.length * SUM_H
 
-  // payment info, notes, terms
-  const terms = !cfg.terms.visible ? [] : String(invoice.terms || '').split('\n').map((t) => t.replace(/^\s*[-•*]\s*/, '').trim()).filter(Boolean)
-  const paymentLines = cfg.payment.visible && invoice.payment_instructions ? wrap(invoice.payment_instructions, 225) : []
-  const noteLines = invoice.notes ? wrap(invoice.notes, 225) : []
-  const termLines = terms.map((t) => wrap(t, 202))
-  const sections = []
-  if (paymentLines.length) sections.push({ title: 'PAYMENT INFO:', lines: paymentLines, first: 14.5, pitch: 13.5 })
-  if (noteLines.length) sections.push({ title: 'Notes:', lines: noteLines, first: 15.7, pitch: 13.5 })
-  if (termLines.length) sections.push({ title: 'Terms and conditions:', bullets: termLines, first: 15.7, pitch: 15 })
-
+  // 1. Totals immediately after items table
   if (y + totalsH > LIMIT) { newPage(); y = TOP_NEXT }
   rows.forEach(([label, value]) => { text(label, LABEL, y + 20.7, { style: 'bold', track: EM_TRACK }); text(value, TOTAL, y + 20.7); y += SUM_H; rule(298.7, 536.1, y) })
   doc.setFillColor(...INK); doc.rect(COL_RIGHT, y + 0.4, X1 - COL_RIGHT, BAR_H, 'F')
@@ -210,106 +201,94 @@ export function renderInvoice(doc, invoice, items, assets = {}) {
   y += 0.4 + BAR_H
   after.forEach(([label, value], i) => { text(label, LABEL, y + 20.7, { style: 'bold', track: EM_TRACK }); text(value, TOTAL, y + 20.7, i === 1 ? { style: 'bold' } : {}); y += SUM_H; rule(298.7, 536.1, y) })
 
+  // 2. Two-column horizontal section: PAYMENT INFORMATION (LEFT) | COMPANY STAMP & AUTHORIZED SIGNATURE (RIGHT)
+  const paymentLines = cfg.payment.visible && invoice.payment_instructions ? wrap(invoice.payment_instructions, 220) : []
   const sigOn = Boolean(assets.signature && cfg.signature.visible)
   const sealOn = Boolean(assets.seal && cfg.seal.visible)
   const f = SIZE_SCALE[cfg.signature.size]
-  const sigBoxH = sigOn || sealOn ? Math.max(128 * f, sealOn ? 96 * SIZE_SCALE[cfg.seal.size] : 0) : 0
+  const payH = paymentLines.length ? 16 + paymentLines.length * 13.5 : 0
+  const sigBlockH = Math.max(payH, 92 * f, sealOn ? 88 * SIZE_SCALE[cfg.seal.size] : 0)
 
-  if (sections.length || sigOn || sealOn) {
-    const startPage = doc.getNumberOfPages()
-    const startY = y + 16
-    let cy = startY
-    if (sections.length) {
-      // Ensure at least the first section heading + first line fit on current page
-      if (cy + sections[0].first + sections[0].pitch > LIMIT) {
+  let cy = y + 18
+  if (cy + sigBlockH > LIMIT) {
+    newPage()
+    cy = TOP_NEXT
+  }
+
+  // Left Column: PAYMENT INFORMATION
+  if (paymentLines.length) {
+    text('PAYMENT INFORMATION', X0, cy, { style: 'bold', size: 10.5, track: EM_TRACK })
+    let py = cy + 15
+    paymentLines.forEach((l) => {
+      text(l, X0, py, { size: 9.5 })
+      py += 13.5
+    })
+  }
+
+  // Right Column: COMPANY STAMP + AUTHORIZED SIGNATURE
+  const stampX = 310
+  const sigX = 420
+  text('COMPANY STAMP', stampX, cy, { style: 'bold', size: 9, track: EM_TRACK, color: MUTED })
+  text('AUTHORIZED SIGNATURE', sigX, cy, { style: 'bold', size: 9, track: EM_TRACK, color: MUTED })
+
+  if (sealOn && assets.seal) {
+    const sg = assets.seal
+    const sw = Math.min(72 * SIZE_SCALE[cfg.seal.size], 80)
+    const sh = sw * sg.h / sg.w
+    try { doc.addImage(sg.data, sg.format, stampX, cy + 8, sw, sh) } catch {}
+  } else {
+    doc.setDrawColor(210, 214, 220)
+    doc.rect(stampX, cy + 10, 74, 52)
+  }
+
+  if (sigOn && assets.signature) {
+    const g = assets.signature
+    const sc = Math.min(96 * f / g.w, 44 * f / g.h)
+    try { doc.addImage(g.data, g.format, sigX, cy + 8, g.w * sc, g.h * sc) } catch {}
+  }
+  rule(sigX, X1, cy + 56)
+  text('Authorized Signatory', sigX, cy + 68, { style: 'bold', size: 8.5 })
+  if (settings?.company_name) {
+    text(settings.company_name, sigX, cy + 79, { size: 8, color: MUTED })
+  }
+
+  cy += sigBlockH + 16
+
+  // 3. Notes (if any) & TERMS & CONDITIONS directly BELOW Payment + Stamp + Signature
+  const noteLines = invoice.notes ? wrap(invoice.notes, X1 - X0) : []
+  if (noteLines.length) {
+    if (cy + 16 + noteLines.length * 13.5 > LIMIT) { newPage(); cy = TOP_NEXT }
+    text('NOTES', X0, cy, { style: 'bold', size: 10.5, track: EM_TRACK })
+    cy += 15
+    noteLines.forEach((l) => {
+      if (cy > LIMIT) { newPage(); cy = TOP_NEXT }
+      text(l, X0, cy, { size: 9.5 })
+      cy += 13.5
+    })
+    cy += 8
+  }
+
+  const terms = !cfg.terms.visible ? [] : String(invoice.terms || '').split('\n').map((t) => t.replace(/^\s*[-•*]\s*/, '').replace(/^\s*\d+[.)]\s*/, '').trim()).filter(Boolean)
+  const termLines = terms.map((t) => wrap(t, X1 - X0 - 18))
+  if (termLines.length) {
+    if (cy + 30 > LIMIT) { newPage(); cy = TOP_NEXT }
+    text('TERMS & CONDITIONS', X0, cy, { style: 'bold', size: 10.5, track: EM_TRACK })
+    cy += 16
+    termLines.forEach((lines, idx) => {
+      const clauseH = lines.length * 13.5
+      if (cy + clauseH > LIMIT) {
         newPage()
         cy = TOP_NEXT
+        text('TERMS & CONDITIONS (CONTINUED)', X0, cy, { style: 'bold', size: 10, track: EM_TRACK, color: MUTED })
+        cy += 16
       }
-      sections.forEach((s) => {
-        if (cy + s.first + s.pitch > LIMIT) { newPage(); cy = TOP_NEXT }
-        text(s.title, X0, cy, { style: 'bold', size: 12 })
-        let b = cy + s.first
-        if (s.bullets) {
-          s.bullets.forEach((lines) => {
-            const bulletH = lines.length * s.pitch
-            if (b + bulletH - s.pitch > LIMIT && bulletH <= LIMIT - TOP_NEXT - s.first) {
-              newPage()
-              cy = TOP_NEXT
-              text(`${s.title} (cont.)`, X0, cy, { style: 'bold', size: 11, color: MUTED })
-              b = cy + s.first
-            } else if (b > LIMIT) {
-              newPage()
-              cy = TOP_NEXT
-              text(`${s.title} (cont.)`, X0, cy, { style: 'bold', size: 11, color: MUTED })
-              b = cy + s.first
-            }
-            doc.setFillColor(...INK); doc.circle(66.1, b - 3.7, 2.0, 'F')
-            lines.forEach((l) => {
-              if (b > LIMIT) {
-                newPage()
-                cy = TOP_NEXT
-                text(`${s.title} (cont.)`, X0, cy, { style: 'bold', size: 11, color: MUTED })
-                b = cy + s.first
-              }
-              text(l, 77.3, b)
-              b += s.pitch
-            })
-          })
-        } else {
-          s.lines.forEach((l) => {
-            if (b > LIMIT) {
-              newPage()
-              cy = TOP_NEXT
-              text(`${s.title} (cont.)`, X0, cy, { style: 'bold', size: 11, color: MUTED })
-              b = cy + s.first
-            }
-            text(l, X0, b)
-            b += s.pitch
-          })
-        }
-        cy = b + 24
+      text(`${idx + 1}.`, X0, cy, { style: 'bold', size: 9 })
+      lines.forEach((l) => {
+        text(l, X0 + 16, cy, { size: 9 })
+        cy += 13.5
       })
-    }
-
-    if (sigOn || sealOn) {
-      // Place signature/seal on the right side opposite the info block if it stayed on the same page and fits;
-      // otherwise place it cleanly at the end of the document without overlapping text or footer.
-      const endPage = doc.getNumberOfPages()
-      let sigTop
-      if (endPage === startPage && startY + 12 + sigBoxH <= LIMIT) {
-        sigTop = startY + 12
-      } else {
-        sigTop = cy - 10
-        if (sigTop + sigBoxH > LIMIT) {
-          newPage()
-          sigTop = TOP_NEXT
-        }
-      }
-      // Keep signature & seal inside the right-hand column [305..536] so they never overlap left-column text [60..285]
-      const beside = sigOn && sealOn && cfg.seal.placement === 'beside'
-      const box = beside
-        ? { x: 392, y: sigTop, w: Math.min(144, 180 * f), h: 120 * f }
-        : { x: 318, y: sigTop, w: 200 * f, h: 128 * f }
-      if (sigOn) {
-        const g = assets.signature, sc = Math.min(box.w / g.w, box.h / g.h)
-        doc.addImage(g.data, g.format, box.x + (box.w - g.w * sc) / 2, box.y + (box.h - g.h * sc) / 2, g.w * sc, g.h * sc)
-      }
-      if (sealOn) {
-        const sg = assets.seal
-        const maxSw = beside ? 82 * SIZE_SCALE[cfg.seal.size] : 96 * SIZE_SCALE[cfg.seal.size]
-        const sw = Math.min(maxSw, beside ? 84 : 116)
-        const sh = sw * sg.h / sg.w
-        const cx = cfg.seal.placement === 'bottom_left'
-          ? X0 + sw / 2
-          : sigOn && cfg.seal.placement === 'signature'
-            ? box.x + box.w * 0.52
-            : beside
-              ? box.x - sw / 2 - 8
-              : box.x + box.w / 2
-        const sealY = cfg.seal.placement === 'bottom_left' ? Math.max(cy, box.y + box.h * 0.5) : box.y + box.h * 0.5
-        doc.addImage(sg.data, sg.format, cx - sw / 2, Math.min(sealY - sh / 2, LIMIT - sh - 4), sw, sh)
-      }
-    }
+      cy += 2
+    })
   }
   const totalPages = doc.getNumberOfPages()
   if (totalPages > 1) {
