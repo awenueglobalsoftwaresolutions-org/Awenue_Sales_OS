@@ -397,7 +397,7 @@ export default function PipelinePage() {
   const { profile } = useAuth()
   const [searchParams, setSearchParams] = useSearchParams()
   const tabParam = searchParams.get('tab')
-  const [viewMode, setViewMode] = useState(tabParam === 'leads' ? 'leads' : 'deals')
+  const [viewMode, setViewMode] = useState(tabParam === 'deals' ? 'deals' : 'leads')
 
   // Deals State
   const [dealFilters, setDealFilters] = useState({ assigned_to: '', interested_service: '', closing: '' })
@@ -550,40 +550,14 @@ export default function PipelinePage() {
         }
       />
 
-      {/* View Switcher: Deals Pipeline vs Leads & Inquiries Pipeline */}
+      {/* Unified Pipeline Summary Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-100 pb-2">
-        <div className="flex items-center gap-2 rounded-xl bg-ink-100/70 p-1">
-          <button
-            type="button"
-            onClick={() => handleTabSwitch('deals')}
-            className={`inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-              viewMode === 'deals'
-                ? 'bg-white text-ink-900 shadow-sm'
-                : 'text-ink-600 hover:text-ink-900'
-            }`}
-          >
-            <Layers className="h-3.5 w-3.5" />
-            Deals Pipeline
-            <span className={`rounded-full px-1.5 py-0.2 text-[10px] ${viewMode === 'deals' ? 'bg-brand-50 text-brand-700' : 'bg-ink-200 text-ink-700'}`}>
-              {deals.length}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleTabSwitch('leads')}
-            className={`inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-              viewMode === 'leads'
-                ? 'bg-white text-ink-900 shadow-sm'
-                : 'text-ink-600 hover:text-ink-900'
-            }`}
-          >
-            <Sparkles className="h-3.5 w-3.5 text-brand-600" />
-            Website & Leads Pipeline
-            <span className={`rounded-full px-1.5 py-0.2 text-[10px] ${viewMode === 'leads' ? 'bg-brand-50 text-brand-700' : 'bg-ink-200 text-ink-700'}`}>
-              {leads.length}
-            </span>
-          </button>
+        <div className="flex items-center gap-2 text-xs font-semibold text-ink-700">
+          <Sparkles className="h-4 w-4 text-brand-600" />
+          <span>Unified Sales Opportunities</span>
+          <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[11px] text-brand-700">
+            {leads.length + deals.length}
+          </span>
         </div>
 
         {viewMode === 'leads' && (
