@@ -175,7 +175,7 @@ export default function InvoiceForm({ initial, prefill, onClose, onSaved }) {
 
       <h2 className="mb-3 text-sm font-semibold">Items</h2>
       <div className="mb-5">
-        <InvoiceItemsTable items={items} setItems={setItems} errors={errors} currency={inv.currency || 'USD'} overall={overall} setOverall={(patch) => setOverall((o) => ({ ...o, ...patch }))}
+        <InvoiceItemsTable items={items} setItems={setItems} errors={errors} currency={inv.currency || 'USD'} overall={overall} setOverall={(patch) => setOverall((o) => ({ ...o, ...patch }))} services={services.data || []}
           calc={calc} changeItem={changeItem} patchItem={patchItem} removeItem={removeItem} />
         {errors.items && <p className="field-error mt-2">{errors.items}</p>}
         {errors.overall && <p className="field-error mt-2">{errors.overall}</p>}

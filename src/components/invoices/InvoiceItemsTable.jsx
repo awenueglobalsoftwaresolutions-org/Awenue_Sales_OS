@@ -16,15 +16,35 @@ const isBlank = (it) => !String(it.item_title || '').trim() && !String(it.descri
 const money = (n, c) => fmtMoney(Number(n) || 0, c)
 const CURRENCY_SYM = { INR: '₹', USD: '$', EUR: '€', GBP: '£' }
 
-function ServiceCell({ item, onChange, onPick, currency, error, canSaveCatalogue, onSaveCatalogue, savingCatalogue }) {
+function ServiceCell({ item, onChange, onPick, currency, error, canSaveCatalogue, onSaveCatalogue, savingCatalogue, services = [] }) {
   const snap = item.catalogue_snapshot
   const changed = snap && item.unit_price !== '' && Number(item.unit_price) !== Number(snap.rate)
   const isCustom = !item.service_id && Boolean(String(item.item_title || '').trim())
+  const loadServices = async (q) => {
+    const term = String(q || '').trim().toLowerCase()
+    if (term.length >= 2) {
+      const remote = await searchCatalogue(q).catch(() => [])
+      if (remote && remote.length > 0) return remote
+    }
+    return (services || [])
+      .filter((s) => !term || `${s.name} ${s.category || ''} ${s.short_description || ''}`.toLowerCase().includes(term))
+      .slice(0, 12)
+      .map((s) => ({
+        service_id: s.id,
+        plan_id: null,
+        title: s.name,
+        short_description: s.short_description || '',
+        rate: s.default_price,
+        tax_rate: s.default_tax_rate ?? 0,
+        kind: s.kind || 'company',
+        category: s.category || '',
+      }))
+  }
   return (
     <div className="min-w-0">
-      <Suggest value={item.item_title} ariaLabel="Service or product" placeholder="Type a service, e.g. web or icon" minChars={2}
+      <Suggest value={item.item_title} ariaLabel="Service or product" placeholder="Select or type a service..." minChars={0}
         onChange={(v) => onChange({ item_title: v, ...(snap && v !== snap.title ? { service_id: null, plan_id: null, catalogue_snapshot: null } : {}) })}
-        load={(q) => searchCatalogue(q)}
+        load={loadServices}
         onPick={(s) => onPick({
           item_title: s.title, description: s.short_description || '', unit_price: s.rate == null ? '' : String(s.rate),
           tax_rate: String(s.tax_rate ?? 0), service_id: s.service_id, plan_id: s.plan_id || null,
@@ -53,7 +73,7 @@ function ServiceCell({ item, onChange, onPick, currency, error, canSaveCatalogue
     </div>)
 }
 
-function Row({ item, index, onChange, onRemove, currency, errors, open, toggle, canSaveCatalogue, onSaveCatalogue, savingCatalogue }) {
+function Row({ item, index, onChange, onRemove, currency, errors, open, toggle, canSaveCatalogue, onSaveCatalogue, savingCatalogue, services }) {
   const qty = Number(item.quantity) || 0, price = Number(item.unit_price) || 0
   const gross = qty * price
   const e = (k) => errors[`${index}.${k}`]
@@ -97,7 +117,7 @@ function Row({ item, index, onChange, onRemove, currency, errors, open, toggle, 
     </>)
 }
 
-export default function InvoiceItemsTable({ items, setItems, errors, currency, overall, setOverall, calc, changeItem, patchItem, removeItem }) {
+export default function InvoiceItemsTable({ items, setItems, errors, currency, overall, setOverall, calc, changeItem, patchItem, removeItem, services = [] }) {
   const { can, profile } = useAuth()
   const canSaveCatalogue = can('services.manage')
   const [openRows, setOpenRows] = useState({})

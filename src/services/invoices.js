@@ -166,7 +166,7 @@ export const getSummary = () => supabase.rpc('invoice_summary', { p_today: new D
 
 // ---- connections to the rest of the CRM ----
 export async function listServicesWithPrices() {
-  const { data, error } = await supabase.from('services').select('id,name,default_price,default_tax_rate').eq('is_active', true).order('sort_order')
+  const { data, error } = await supabase.from('services').select('id,name,short_description,category,kind,default_price,default_tax_rate').eq('is_active', true).order('sort_order')
   if (error) throw error
   return data
 }
