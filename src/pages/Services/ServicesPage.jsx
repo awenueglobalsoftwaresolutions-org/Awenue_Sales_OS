@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
-import { Clock3, Download, PackagePlus, Plus, Search, Server, SlidersHorizontal, Upload } from 'lucide-react'
+import { Clock3, Download, PackagePlus, Pencil, Plus, Power, Search, Server, SlidersHorizontal, Trash2, Upload } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuth } from '../../contexts/AuthContext'
 import { useFetch } from '../../hooks/useFetch'
 import { friendlyError } from '../../lib/errors'
-import { listCatalogueServices, listServicePlans, listServicePriceHistory, listServiceProviders, saveCatalogueService, saveServicePlan, saveServiceProvider } from '../../services/settings'
+import { deleteCatalogueService, listCatalogueServices, listServicePlans, listServicePriceHistory, listServiceProviders, saveCatalogueService, saveServicePlan, saveServiceProvider } from '../../services/settings'
+import ConfirmDialog from '../../components/common/ConfirmDialog'
 import PageHeader from '../../components/common/PageHeader'
 import Badge from '../../components/common/Badge'
 import Spinner from '../../components/common/Spinner'
@@ -73,6 +74,7 @@ export default function ServicesPage() {
   const [kind, setKind] = useState('all')
   const [query, setQuery] = useState('')
   const [editingService, setEditingService] = useState(null)
+  const [deletingService, setDeletingService] = useState(null)
   const [io, setIo] = useState(null)
   const [editingProvider, setEditingProvider] = useState(null)
   const [editingPlan, setEditingPlan] = useState(null)
@@ -101,7 +103,37 @@ export default function ServicesPage() {
             <article key={s.id} className={`flex flex-col rounded-xl border bg-white p-5 shadow-card transition hover:shadow-lg ${s.is_active ? 'border-ink-100' : 'border-dashed border-ink-200 opacity-80'}`}>
               <div className="flex items-start justify-between gap-3">
                 <div className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg ${isCompany ? 'bg-brand-50 text-brand-700' : 'bg-blue-50 text-blue-700'}`}><Server className="h-5 w-5" aria-hidden /></div>
-                {editable && <button className="btn-ghost !py-1 text-xs" onClick={() => setEditingService(s)}>Edit</button>}
+                {editable && (
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      title={s.is_active ? 'Deactivate service' : 'Activate service'}
+                      aria-label={s.is_active ? 'Deactivate service' : 'Activate service'}
+                      className={`btn-ghost !p-1.5 ${s.is_active ? 'text-emerald-600 hover:text-emerald-700' : 'text-ink-400 hover:text-ink-700'}`}
+                      onClick={() => persist(() => saveCatalogueService({ is_active: !s.is_active }, s.id, profile.workspace_id, profile.id), s.is_active ? 'Service deactivated' : 'Service activated')}
+                    >
+                      <Power className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      title="Edit service"
+                      aria-label="Edit service"
+                      className="btn-ghost !p-1.5 text-ink-600 hover:text-ink-900"
+                      onClick={() => setEditingService(s)}
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      title="Delete service"
+                      aria-label="Delete service"
+                      className="btn-ghost !p-1.5 text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                      onClick={() => setDeletingService(s)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                )}
               </div>
               <h2 className="mt-3 font-semibold leading-snug text-ink-900">{s.name}</h2>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -147,6 +179,23 @@ export default function ServicesPage() {
     {!editable && <p className="text-xs text-ink-500">You have read access. Ask a workspace administrator to add or edit catalogue entries.</p>}
     {io && <ServicesIOModal mode={io} services={services.data || []} canSeeCost={editable} workspaceId={profile.workspace_id} userId={profile.id} onClose={() => setIo(null)} onDone={() => services.reload()} />}
     {editingService && <ServiceModal value={editingService} onClose={() => setEditingService(null)} onSave={(v) => persist(() => saveCatalogueService(v, editingService.id, profile.workspace_id, profile.id), 'Service saved')} />}
+    {deletingService && (
+      <ConfirmDialog
+        open
+        danger
+        title="Delete service?"
+        message={`Delete "${deletingService.name}"? If this service is already used on historical invoices, it will be safely deactivated instead.`}
+        confirmLabel="Delete"
+        onCancel={() => setDeletingService(null)}
+        onConfirm={async () => {
+          const target = deletingService
+          setDeletingService(null)
+          const res = await deleteCatalogueService(target.id, profile.id)
+          toast.success(res?.deactivated ? 'Service deactivated (used in historical invoices)' : 'Service deleted')
+          refresh()
+        }}
+      />
+    )}
     {editingProvider && <ProviderModal value={editingProvider} onClose={() => setEditingProvider(null)} onSave={(v) => persist(() => saveServiceProvider(v, editingProvider.id, profile.workspace_id), 'Provider saved')} />}
     {editingPlan && <PlanModal value={editingPlan} services={[...(services.data || [])]} providers={[...(providers.data || [])]} onClose={() => setEditingPlan(null)} onSave={(v) => persist(() => saveServicePlan(v, editingPlan.id, profile.workspace_id, profile.id), 'Provider plan saved')} />}
   </div>

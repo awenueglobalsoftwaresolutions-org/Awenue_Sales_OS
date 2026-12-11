@@ -43,6 +43,15 @@ export const saveCatalogueService = (values, id, workspaceId, userId) => {
     ? mustAffect(supabase.from('services').update(row).eq('id', id))
     : supabase.from('services').insert({ ...row, workspace_id: workspaceId }).then(ok)
 }
+export const deleteCatalogueService = async (id, userId) => {
+  const { error } = await supabase.from('services').delete().eq('id', id)
+  if (!error) return { deleted: true }
+  if (error.code === '23503') {
+    await mustAffect(supabase.from('services').update({ is_active: false, updated_by: userId, updated_at: new Date().toISOString() }).eq('id', id))
+    return { deactivated: true }
+  }
+  throw error
+}
 export const listServiceProviders = (includePrivate = false) => includePrivate
   ? rows(supabase.from('service_providers').select('*').order('name'))
   : rows(supabase.from('service_provider_catalogue').select('*').order('name'))
