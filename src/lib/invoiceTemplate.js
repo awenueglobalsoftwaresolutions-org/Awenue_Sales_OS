@@ -98,7 +98,7 @@ export function renderInvoice(doc, invoice, items, assets = {}) {
   }
 
   // later pages: footer plus the invoice number, so a loose sheet can still be identified
-  const newPage = () => { doc.addPage(); footer(); text(invoice.invoice_number || '', 60.4, 44, { style: 'bold', size: 12, track: EM_TRACK }); text(`Page ${doc.getNumberOfPages()}`, 532.1, 44, { size: 9, color: MUTED, align: 'right' }) }
+  const newPage = () => { doc.addPage(); footer(); text(invoice.invoice_number || '', 60.4, 44, { style: 'bold', size: 12, track: EM_TRACK }) }
 
   // ----- page one header -----
   const hl = cfg.header_layout || 'split'
@@ -309,6 +309,13 @@ export function renderInvoice(doc, invoice, items, assets = {}) {
         const sealY = cfg.seal.placement === 'bottom_left' ? Math.max(cy, box.y + box.h * 0.5) : box.y + box.h * 0.5
         doc.addImage(sg.data, sg.format, cx - sw / 2, Math.min(sealY - sh / 2, LIMIT - sh - 4), sw, sh)
       }
+    }
+  }
+  const totalPages = doc.getNumberOfPages()
+  if (totalPages > 1) {
+    for (let p = 1; p <= totalPages; p++) {
+      doc.setPage(p)
+      text(`Page ${p} of ${totalPages}`, 532.1, 44, { size: 9, color: MUTED, align: 'right' })
     }
   }
   return doc
