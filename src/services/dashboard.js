@@ -9,6 +9,20 @@ export async function getDashboardStats() {
     p_month_start: monthStart,
   })
   if (error) throw error
+  if (data && (!data.deals_by_stage || data.deals_by_stage.length === 0)) {
+    const { data: leadRows } = await supabase.from('leads').select('status,estimated_budget').limit(1000)
+    if (leadRows?.length) {
+      const stageMap = new Map()
+      for (const l of leadRows) {
+        const st = l.status || 'new'
+        const cur = stageMap.get(st) || { stage: st, count: 0, value: 0 }
+        cur.count += 1
+        cur.value += Number(l.estimated_budget) || 0
+        stageMap.set(st, cur)
+      }
+      data.deals_by_stage = [...stageMap.values()]
+    }
+  }
   return data
 }
 
