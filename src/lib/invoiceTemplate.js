@@ -248,8 +248,8 @@ export function renderInvoice(doc, invoice, items, assets = {}) {
   }
   rule(sigX, X1, cy + 56)
   text('Authorized Signatory', sigX, cy + 68, { style: 'bold', size: 8.5 })
-  if (settings?.company_name) {
-    text(settings.company_name, sigX, cy + 79, { size: 8, color: MUTED })
+  if (issuer?.name) {
+    text(issuer.name, sigX, cy + 79, { size: 8, color: MUTED })
   }
 
   cy += sigBlockH + 16
