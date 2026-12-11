@@ -5,8 +5,10 @@ import {
   ArrowRight,
   CalendarClock,
   CheckCircle2,
+  FolderKanban,
   Handshake,
   KanbanSquare,
+  LifeBuoy,
   Plus,
   TrendingUp,
   UserPlus,
@@ -16,13 +18,12 @@ import {
 import { useAuth } from '../../contexts/AuthContext'
 import { useFetch } from '../../hooks/useFetch'
 import { listActiveProjects, listOpenTickets } from '../../services/projects'
-import { LifeBuoy, FolderKanban } from 'lucide-react'
 import { getDashboardStats, getLeadSourceBreakdown, listRecentActivities, listRecentLeads, listUpcomingTasks } from '../../services/dashboard'
 import { WEBSITE_STATUS_TONE, formatWebsiteStatus } from '../../services/website'
 import { LEAD_STATUSES, PRIORITY_TONE, STAGE_STYLES, STATUS_TONE, labelOf } from '../../constants/options'
 import { activityLink, fmtDateTime, fmtDay, fmtMoney, fmtTime, fullName, isTaskOverdue, leadCode } from '../../lib/format'
 import { ICONS } from '../../components/common/ActivityTimeline'
-import { DashboardHeroArt, EmptyIllustration } from '../../components/common/Graphics'
+import { EmptyIllustration } from '../../components/common/Graphics'
 import StatTile from '../../components/common/StatTile'
 import Avatar from '../../components/common/Avatar'
 import Spinner from '../../components/common/Spinner'
