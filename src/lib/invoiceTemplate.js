@@ -215,45 +215,70 @@ export function renderInvoice(doc, invoice, items, assets = {}) {
     cy = TOP_NEXT
   }
 
-  // Left Column: PAYMENT INFORMATION
+  // Left Column: PAYMENT INFORMATION with slim blue vertical accent bar
   if (paymentLines.length) {
-    text('PAYMENT INFORMATION', X0, cy, { style: 'bold', size: 10.5, track: EM_TRACK })
-    let py = cy + 15
+    doc.setFillColor(37, 99, 235)
+    doc.rect(X0, cy - 8, 2.5, 11, 'F')
+    text('PAYMENT INFORMATION', X0 + 7, cy, { style: 'bold', size: 10.5, track: EM_TRACK })
+    let py = cy + 16
     paymentLines.forEach((l) => {
       text(l, X0, py, { size: 9.5 })
-      py += 13.5
+      py += 14
     })
   }
 
-  // Right Column: COMPANY STAMP with AUTHORIZED SIGNATURE centered on top
-  const rightBoxX = 340
-  const rightCenterX = (rightBoxX + X1) / 2
-  text('AUTHORIZED SIGNATURE', rightBoxX, cy, { style: 'bold', size: 9, track: EM_TRACK, color: MUTED })
+  // Thin vertical divider between Left and Right columns
+  const divX = 298
+  doc.setDrawColor(226, 232, 240)
+  doc.setLineWidth(0.75)
+  doc.line(divX, cy - 6, divX, cy + 112)
 
+  // Right Column: AUTHORIZED SIGNATURE + blue underline + stamp + centered signature overlay + Authorized Signatory
+  const rightBoxX = 315
+  const rightCenterX = (rightBoxX + X1) / 2
+  const headingY = cy
+  const sigTitle = 'AUTHORIZED SIGNATURE'
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(10.5)
+  const titleW = doc.getTextWidth(sigTitle)
+  text(sigTitle, rightCenterX - titleW / 2, headingY, { style: 'bold', size: 10.5, track: EM_TRACK })
+
+  // Small blue underline centered below AUTHORIZED SIGNATURE
+  doc.setFillColor(37, 99, 235)
+  doc.rect(rightCenterX - 18, headingY + 4, 36, 2.2, 'F')
+
+  const stampSize = sealOn && assets.seal ? Math.min(86 * SIZE_SCALE[cfg.seal.size], 96) : 86
+  const stampTop = headingY + 12
   if (sealOn && assets.seal) {
     const sg = assets.seal
-    const sw = Math.min(82 * SIZE_SCALE[cfg.seal.size], 92)
-    const sh = sw * sg.h / sg.w
-    try { doc.addImage(sg.data, sg.format, rightCenterX - sw / 2, cy + 8, sw, sh) } catch {}
+    const sh = stampSize * sg.h / sg.w
+    try { doc.addImage(sg.data, sg.format, rightCenterX - stampSize / 2, stampTop, stampSize, sh) } catch {}
   } else {
     doc.setDrawColor(210, 214, 220)
-    doc.rect(rightCenterX - 42, cy + 10, 84, 54)
+    doc.circle(rightCenterX, stampTop + stampSize / 2, stampSize / 2)
   }
 
   if (sigOn && assets.signature) {
     const g = assets.signature
-    const sc = Math.min(110 * f / g.w, 48 * f / g.h)
+    const maxSigW = stampSize * 0.68
+    const maxSigH = stampSize * 0.45
+    const sc = Math.min(maxSigW / g.w, maxSigH / g.h)
     const gw = g.w * sc
     const gh = g.h * sc
-    try { doc.addImage(g.data, g.format, rightCenterX - gw / 2, cy + 14 + (46 - gh) / 2, gw, gh) } catch {}
-  }
-  rule(rightBoxX + 10, X1, cy + 68)
-  text('Authorized Signatory', rightBoxX + 10, cy + 80, { style: 'bold', size: 8.5 })
-  if (issuer?.name) {
-    text(issuer.name, rightBoxX + 10, cy + 91, { size: 8, color: MUTED })
+    try {
+      doc.addImage(g.data, g.format, rightCenterX - gw / 2, stampTop + (stampSize - gh) / 2, gw, gh)
+    } catch {}
   }
 
-  cy += sigBlockH + 16
+  const lineY = stampTop + stampSize + 8
+  rule(rightCenterX - 65, rightCenterX + 65, lineY)
+  const authLabel = 'Authorized Signatory'
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(9)
+  const authW = doc.getTextWidth(authLabel)
+  text(authLabel, rightCenterX - authW / 2, lineY + 12, { style: 'bold', size: 9 })
+
+  cy = Math.max(cy + payH, lineY + 24) + 12
 
   // 3. Notes (if any) & TERMS & CONDITIONS directly BELOW Payment + Stamp + Signature
   const noteLines = invoice.notes ? wrap(invoice.notes, X1 - X0) : []
