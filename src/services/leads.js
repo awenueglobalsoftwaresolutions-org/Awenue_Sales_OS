@@ -39,10 +39,55 @@ export async function listDealsByOrganization(orgId) {
   return data
 }
 
+async function matchOrCreateContactForLead(lead, profile) {
+  const email = lead.email?.trim()?.toLowerCase() || null
+  const phone = lead.phone?.trim() || null
+  if (!email && !phone && !lead.first_name) return null
+
+  let contactId = null
+  if (email) {
+    const { data } = await supabase.from('contacts').select('id').eq('workspace_id', profile.workspace_id).ilike('email', email).limit(1).maybeSingle()
+    if (data?.id) contactId = data.id
+  }
+  if (!contactId && phone) {
+    const { data } = await supabase.from('contacts').select('id').eq('workspace_id', profile.workspace_id).eq('phone', phone).limit(1).maybeSingle()
+    if (data?.id) contactId = data.id
+  }
+
+  if (!contactId && (email || phone || lead.first_name)) {
+    const { data: created } = await supabase.from('contacts').insert({
+      workspace_id: profile.workspace_id,
+      first_name: lead.first_name || 'Lead',
+      last_name: lead.last_name || '',
+      email,
+      phone,
+      organization_id: lead.organization_id || null,
+      assigned_to: lead.assigned_to || profile.id,
+      created_by: profile.id,
+    }).select('id').single()
+    if (created?.id) contactId = created.id
+  }
+
+  if (contactId) {
+    await supabase.from('leads').update({ converted_contact_id: contactId }).eq('id', lead.id)
+  }
+  return contactId
+}
+
 export async function createLead(values, profile) {
   const { data, error } = await supabase.from('leads')
     .insert({ ...clean(values), workspace_id: profile.workspace_id, created_by: profile.id }).select().single()
   if (error) throw error
+  try {
+    await matchOrCreateContactForLead(data, profile)
+    await createActivity({
+      activity_type: 'note',
+      title: 'Lead created',
+      description: `Source: ${data.source || 'manual'}`,
+    }, 'lead_id', data.id, profile)
+  } catch (err) {
+    console.warn('Lead post-create automation notice:', err?.message)
+  }
   return data
 }
 

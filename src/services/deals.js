@@ -61,6 +61,9 @@ export async function updateDeal(id, values) {
 export async function moveDeal(deal, stage, lostReason) {
   await mustAffect(supabase.from('deals')
     .update({ stage, probability: stageProbability(stage), lost_reason: stage === 'lost' ? lostReason : null }).eq('id', deal.id))
+  if (stage === 'won' && deal.lead_id) {
+    await supabase.from('leads').update({ status: 'converted' }).eq('id', deal.lead_id).neq('status', 'converted')
+  }
 }
 
 export async function deleteDeal(id) {
