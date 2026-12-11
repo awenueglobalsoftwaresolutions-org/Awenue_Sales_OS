@@ -77,7 +77,7 @@ export default function DealsPage() {
           <DataTable columns={columns} rows={list.rows} loading={list.loading} sort={list.sort} onSort={list.toggleSort} onRowClick={(d) => navigate(`/deals/${d.id}`)}
             empty={list.isFiltered
               ? <EmptyState illustration="search" title="No deals match" description="Try a different search or clear the filters." />
-              : <EmptyState illustration="deals" title="No deals yet" description="Add a deal here, or convert a qualified lead from the Leads page." action={addButton} />} />
+              : <EmptyState illustration="deals" title="No deals yet" description="Create a deal or convert a qualified lead to start managing your sales opportunities." action={<div className="flex flex-wrap items-center justify-center gap-2">{addButton}<Link to="/leads?status=qualified" className="btn-secondary">View Qualified Leads</Link></div>} />} />
           <Pagination page={list.page} pageSize={list.pageSize} total={list.total} onPage={list.setPage} />
         </>
       )}

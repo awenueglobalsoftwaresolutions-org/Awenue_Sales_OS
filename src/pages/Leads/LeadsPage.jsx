@@ -71,6 +71,7 @@ export default function LeadsPage() {
   const list = useListQuery(listLeads, { initialSort: INITIAL_SORT })
   const metrics = useFetch(getLeadMetrics, [])
   const services = useFetch(listServiceNames, [])
+  const [converting, setConverting] = useState(null)
   const [editing, setEditing] = useState(null)
   const [deleting, setDeleting] = useState(null)
   const [syncingWeb, setSyncingWeb] = useState(false)
@@ -162,14 +163,27 @@ export default function LeadsPage() {
         ? <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-700"><Avatar person={l.assignee} size={20} /><span className="max-w-[90px] truncate">{l.assignee.full_name}</span></span>
         : <span className="whitespace-nowrap rounded-md border border-dashed border-ink-200 px-1.5 py-0.5 text-[11px] text-ink-400">Unassigned</span>) },
     { key: 'created_at', header: 'Created', sortKey: 'created_at', className: 'whitespace-nowrap', render: (l) => <span className="whitespace-nowrap text-[11px] text-ink-500">{fmtDate(l.created_at)}</span> },
-    { key: 'actions', header: '', className: 'w-16 whitespace-nowrap', render: (l) => (
-      <RowActions
-        canEdit={can('leads.edit')}
-        canDelete={can('leads.delete')}
-        label={fullName(l)}
-        onEdit={() => setEditing(l)}
-        onDelete={() => setDeleting(l)}
-      />) },
+    { key: 'actions', header: '', className: 'w-24 whitespace-nowrap', render: (l) => (
+      <div className="flex items-center justify-end gap-1">
+        {can('deals.create') && !['converted', 'lost', 'unqualified'].includes(l.status) && (
+          <button
+            type="button"
+            title="Convert to Deal"
+            aria-label={`Convert ${fullName(l)} to Deal`}
+            onClick={() => setConverting(l)}
+            className="btn-ghost !p-1.5 text-brand-700 hover:bg-brand-50"
+          >
+            <ArrowRightLeft className="h-3.5 w-3.5" />
+          </button>
+        )}
+        <RowActions
+          canEdit={can('leads.edit')}
+          canDelete={can('leads.delete')}
+          label={fullName(l)}
+          onEdit={() => setEditing(l)}
+          onDelete={() => setDeleting(l)}
+        />
+      </div>) },
   ]
   const addButton = !can('leads.create') ? null : <button className="btn-primary" onClick={() => setEditing({})}><Plus className="h-4 w-4" />Add lead</button>
   const syncButton = (
@@ -275,7 +289,8 @@ export default function LeadsPage() {
       <Modal open={Boolean(editing)} title={editing?.id ? 'Edit lead' : 'Add lead'} onClose={() => setEditing(null)} size="lg">
         {editing && <LeadForm key={editing.id || 'new'} initial={editing} onSubmit={save} onCancel={() => setEditing(null)} />}
       </Modal>
-      <ConfirmDialog open={Boolean(deleting)} title="Delete lead?" message={`${deleting ? fullName(deleting) : ''} and their activity history will be permanently deleted.`} onConfirm={remove} onClose={() => setDeleting(null)} />
+      {converting && <ConvertLeadModal lead={converting} onClose={() => setConverting(null)} onDone={() => { setConverting(null); data.reload() }} />}
+    <ConfirmDialog open={Boolean(deleting)} title="Delete lead?" message={`${deleting ? fullName(deleting) : ''} and their activity history will be permanently deleted.`} onConfirm={remove} onClose={() => setDeleting(null)} />
     </div>
   )
 }
