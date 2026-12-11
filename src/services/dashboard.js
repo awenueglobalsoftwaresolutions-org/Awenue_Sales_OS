@@ -36,24 +36,17 @@ export async function listRecentActivities() {
 }
 
 export async function getLeadSourceBreakdown() {
-  // Counted in the database (lead_breakdown, migration 0012). Reading every lead would be silently capped at 1,000 rows.
-  const [{ data, error }, webEnquiries] = await Promise.all([
-    supabase.rpc('lead_breakdown'),
-    fetchWebsiteEnquiriesSafe(),
-  ])
+  const { data: rows, error } = await supabase.from('leads').select('source,status').limit(1000)
   if (error) throw error
-  const byStatus = { ...(data?.by_status || {}) }
-  const sourceMap = new Map((data?.by_source || []).map((x) => [x.source, x.count]))
-
-  if (webEnquiries.length) {
-    sourceMap.set('website', (sourceMap.get('website') || 0) + webEnquiries.length)
-    for (const e of webEnquiries) {
-      const st = WEB_TO_CRM_STATUS[e.status] || 'new'
-      byStatus[st] = (byStatus[st] || 0) + 1
-    }
+  const byStatus = {}
+  const sourceMap = new Map()
+  for (const r of rows || []) {
+    const src = (r.source || 'manual').trim().toLowerCase()
+    sourceMap.set(src, (sourceMap.get(src) || 0) + 1)
+    const st = (r.status || 'new').trim().toLowerCase()
+    byStatus[st] = (byStatus[st] || 0) + 1
   }
-
   const bySource = [...sourceMap.entries()].map(([source, count]) => ({ source, count }))
-  const total = Object.values(byStatus).reduce((n, v) => n + v, 0)
+  const total = (rows || []).length
   return { total, bySource, byStatus }
 }
