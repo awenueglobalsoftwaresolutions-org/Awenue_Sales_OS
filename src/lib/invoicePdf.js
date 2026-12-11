@@ -80,7 +80,36 @@ export async function buildInvoicePdf(invoice, items, options = {}) {
   const snap = invoice.template_snapshot
   if (snap) issuer = { ...issuer, logo_url: snap.logo_url ?? null, signature_url: snap.signature_url ?? null, seal_url: snap.seal_url ?? null, company_name: snap.company_name || issuer.company_name }
   const config = options.config || snap?.config || (await activeTemplateConfig())
-  const [uploaded, signature, seal] = await Promise.all([loadImage(issuer.logo_url), loadImage(issuer.signature_url), loadImage(issuer.seal_url)])
+async function makeTransparent(asset) {
+  if (!asset?.data) return asset
+  return new Promise((resolve) => {
+    const img = new Image()
+    img.crossOrigin = 'anonymous'
+    img.onload = () => {
+      try {
+        const canvas = document.createElement('canvas')
+        canvas.width = img.naturalWidth || asset.w || 300
+        canvas.height = img.naturalHeight || asset.h || 150
+        const ctx = canvas.getContext('2d')
+        ctx.drawImage(img, 0, 0)
+        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height)
+        const d = imgData.data
+        for (let i = 0; i < d.length; i += 4) {
+          if (d[i] > 230 && d[i + 1] > 230 && d[i + 2] > 230) d[i + 3] = 0
+        }
+        ctx.putImageData(imgData, 0, 0)
+        resolve({ data: canvas.toDataURL('image/png'), format: 'PNG', w: canvas.width, h: canvas.height })
+      } catch {
+        resolve(asset)
+      }
+    }
+    img.onerror = () => resolve(asset)
+    img.src = asset.data
+  })
+}
+
+  const [uploaded, rawSignature, seal] = await Promise.all([loadImage(issuer.logo_url), loadImage(issuer.signature_url), loadImage(issuer.seal_url)])
+  const signature = await makeTransparent(rawSignature)
   const logo = uploaded ? { ...uploaded, template: false } : await loadDefaultLogo()
   const doc = new jsPDF({ unit: 'pt', format: 'a4', compress: true })
   registerFonts(doc, fontData)
