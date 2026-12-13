@@ -1,4 +1,4 @@
-e import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { AlertCircle, CheckCircle2, Clock, CreditCard, FileEdit, Plus, Receipt, Send } from 'lucide-react'
 import { toast } from 'sonner'
