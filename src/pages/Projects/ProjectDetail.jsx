@@ -216,9 +216,9 @@ export default function ProjectDetail() {
         </div>
       </div>
 
-      <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-ink-200">
+      <div role="tablist" className="flex flex-wrap gap-1 border-b border-ink-200">
         {TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setSp({ tab: k }, { replace: true })}
-          className={`-mb-px whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-medium ${tab === k ? 'border-brand-600 text-brand-700' : 'border-transparent text-ink-500 hover:text-ink-900'}`}>{l}</button>)}
+          className={`-mb-px whitespace-nowrap border-b-2 px-3 py-2 text-xs font-medium sm:text-sm ${tab === k ? 'border-brand-600 text-brand-700' : 'border-transparent text-ink-500 hover:text-ink-900'}`}>{l}</button>)}
       </div>
 
       {tab === 'overview' && <ProjectOverviewTab project={p} />}
