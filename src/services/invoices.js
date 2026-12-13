@@ -159,6 +159,20 @@ export const addPayment = async (payload) => {
   }
   return data
 }
+export const markInvoiceAsPaid = async (invoice, userId) => {
+  const remaining = Number(invoice.balance ?? invoice.total ?? 0)
+  if (remaining <= 0) return null
+  return addPayment({
+    invoice_id: invoice.id,
+    workspace_id: invoice.workspace_id,
+    amount: remaining,
+    paid_on: new Date().toISOString().slice(0, 10),
+    method: 'bank_transfer',
+    reference: null,
+    notes: 'Marked as paid',
+    created_by: userId,
+  })
+}
 export const removePayment = (id) => supabase.from('invoice_payments').delete().eq('id', id).then(({ error }) => { if (error) throw error })
 export const cancelInvoice = (id, reason) => supabase.from('invoices').update({ status: 'cancelled', cancelled_reason: reason }).eq('id', id).then(({ error }) => { if (error) throw error })
 export const deleteInvoice = (id) => supabase.from('invoices').delete().eq('id', id).then(({ error }) => { if (error) throw error })
