@@ -14,7 +14,7 @@ export const ACTIVITY_TYPES = [
   { value: 'status_update', label: 'Status update' }, { value: 'task_completion', label: 'Task completion' },
 ]
 export const MANUAL_ACTIVITY_TYPES = ACTIVITY_TYPES.filter((a) => ['email', 'call', 'meeting', 'note'].includes(a.value))
-export const CURRENCIES = ['USD', 'INR', 'EUR', 'GBP', 'AED', 'AUD', 'CAD', 'SGD']
+export const CURRENCIES = ['INR', 'NPR', 'USD', 'EUR', 'GBP', 'AED', 'AUD', 'CAD', 'SGD']
 
 export const STATUS_TONE = { new: 'blue', contacted: 'indigo', qualified: 'amber', unqualified: 'gray', converted: 'green', lost: 'red' }
 export const PRIORITY_TONE = { low: 'gray', medium: 'amber', high: 'red' }

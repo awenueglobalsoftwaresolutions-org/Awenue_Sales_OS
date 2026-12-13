@@ -47,7 +47,18 @@ export default function LeadForm({ initial, onSubmit, onCancel }) {
         <Field label="Country"><input className="input" {...register('country')} /></Field>
         <Field label="State"><input className="input" {...register('state')} /></Field>
         <Field label="City"><input className="input" {...register('city')} /></Field>
-        <Field label="Estimated budget (USD)" error={errors.estimated_budget?.message}><input type="number" step="any" min="0" className="input" {...register('estimated_budget')} /></Field>
+        <Field label="Estimated budget" error={errors.estimated_budget?.message}>
+          <div className="flex gap-2">
+            <select className="input !w-28 shrink-0" defaultValue={initial?.budget_currency || 'INR'} {...register('budget_currency')}>
+              <option value="INR">INR (₹)</option>
+              <option value="NPR">NPR (रू)</option>
+              <option value="USD">USD ($)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="GBP">GBP (£)</option>
+            </select>
+            <input type="number" step="any" min="0" className="input flex-1" {...register('estimated_budget')} />
+          </div>
+        </Field>
         <Field label="Estimated budget" error={errors.estimated_budget?.message}>
           <div className="flex gap-2">
             <select className="input !w-28 shrink-0" defaultValue={initial?.budget_currency || 'INR'} {...register('budget_currency')}>

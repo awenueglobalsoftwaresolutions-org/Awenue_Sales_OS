@@ -170,7 +170,7 @@ function LeadCard({ lead, dragging, onDragStart, onDragEnd, onMove, onPreview, o
       <div className="mt-2 flex items-center justify-between gap-1.5 border-t border-ink-100/70 pt-2 text-[11px]">
         {lead.estimated_budget != null && lead.estimated_budget > 0 ? (
           <span className="font-bold tabular-nums text-ink-900">
-            {fmtMoney(lead.estimated_budget, 'USD')}
+            {fmtMoney(lead.estimated_budget, lead.budget_currency || 'INR')}
           </span>
         ) : (
           <span className="text-[10px] text-ink-400">
