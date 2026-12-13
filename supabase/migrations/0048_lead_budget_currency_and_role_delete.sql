@@ -16,9 +16,8 @@ begin
       to authenticated
       using (
         is_system = false
-        and (
-          exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'super_admin')
-          or public.can_do('roles.manage')
+        and exists (
+          select 1 from public.profiles p where p.id = auth.uid() and p.role = 'super_admin'
         )
       );
   end if;
