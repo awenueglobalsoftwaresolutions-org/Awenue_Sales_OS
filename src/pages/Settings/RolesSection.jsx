@@ -118,8 +118,24 @@ export default function RolesSection() {
         <div className="shrink-0 lg:w-56">
           <ul className="space-y-1" aria-label="Roles">
             {roles.data.map((r) => (
-              <li key={r.id}><button onClick={() => setSelectedId(r.id)} className={`w-full rounded-lg px-3 py-2 text-left text-sm ${r.id === roleId ? 'bg-brand-50 font-semibold text-brand-700' : 'hover:bg-ink-100'}`}>
-                <span className="block truncate">{r.name}</span><span className="text-xs font-normal text-ink-500">{userCount(r.key)} {userCount(r.key) === 1 ? 'user' : 'users'}{r.is_system ? ' · built-in' : ''}</span></button></li>))}
+              <li key={r.id} className="group flex items-center gap-1">
+                <button onClick={() => setSelectedId(r.id)} className={`min-w-0 flex-1 rounded-lg px-3 py-2 text-left text-sm ${r.id === roleId ? 'bg-brand-50 font-semibold text-brand-700' : 'hover:bg-ink-100'}`}>
+                  <span className="block truncate">{r.name}</span>
+                  <span className="text-xs font-normal text-ink-500">{userCount(r.key)} {userCount(r.key) === 1 ? 'user' : 'users'}{r.is_system ? ' · built-in' : ''}</span>
+                </button>
+                {editable && !r.is_system && (
+                  <button
+                    type="button"
+                    title={`Delete ${r.name}`}
+                    aria-label={`Delete ${r.name}`}
+                    onClick={() => { setSelectedId(r.id); setDeleting(true) }}
+                    className="shrink-0 rounded-lg p-1.5 text-ink-400 hover:bg-red-50 hover:text-red-600"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                )}
+              </li>
+            ))}
           </ul>
           {editable && <button className="btn-ghost mt-3 w-full border border-ink-300" onClick={() => setCreating(true)}><Plus className="h-4 w-4" />New role</button>}
         </div>
