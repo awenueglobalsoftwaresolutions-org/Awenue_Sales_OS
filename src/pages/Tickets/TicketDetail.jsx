@@ -63,7 +63,7 @@ export default function TicketDetail({ ticketId, onClose, onChanged }) {
             <span className="ml-auto text-xs text-ink-500">{t.organization?.name} · {t.project?.name} · updated {fmtDateTime(t.updated_at)}</span>
           </div>
 
-          <div role="tablist" aria-label="Ticket sections" className="flex gap-1 overflow-x-auto border-b border-ink-200">
+          <div role="tablist" aria-label="Ticket sections" className="flex flex-wrap gap-1 border-b border-ink-200">
             {SECTIONS.map(([k, l]) => (
               <button key={k} role="tab" aria-selected={section === k} onClick={() => setSection(k)}
                 className={`-mb-px whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-medium ${section === k ? 'border-brand-600 text-brand-700' : 'border-transparent text-ink-500 hover:text-ink-900'}`}>{l}</button>))}
