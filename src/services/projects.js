@@ -43,7 +43,11 @@ export async function createProject(values) {
   return data
 }
 export const updateProject = (id, values) => mustAffect(supabase.from('projects').update(clean(values)).eq('id', id))
-export const deleteProject = (id) => mustAffect(supabase.from('projects').delete().eq('id', id))
+export const deleteProject = async (id) => {
+  const { data, error } = await supabase.rpc('delete_project_completely', { p_project_id: id })
+  if (error) throw error
+  return data
+}
 export const getProjectSummary = () => run(supabase.rpc('project_summary')).then((r) => r)
 
 // ---- stages

@@ -239,8 +239,9 @@ export default function ProjectDetail() {
           submitLabel="Save changes" onCancel={() => setEditing(false)}
           onSubmit={async (v) => { const { organization_id, ...rest } = v; await updateProject(p.id, { ...rest, assigned_to: rest.assigned_to || null, start_date: rest.start_date || null, expected_end_date: rest.expected_end_date || null }); toast.success('Project updated'); setEditing(false); reload() }} />}
       </Modal>
-      <ConfirmDialog open={deleting} title="Delete project?" confirmLabel="Delete" message="The project, its stages and reminders are removed. Projects with support tickets can't be deleted."
-        onClose={() => setDeleting(false)} onConfirm={async () => { try { await deleteProject(p.id); toast.success('Project deleted'); navigate('/projects', { replace: true }) } catch (e) { toast.error(friendlyError(e)) } }} />
+      <ConfirmDialog open={deleting} title="Delete Project Permanently?" confirmLabel="Delete Project"
+        message={`Are you sure you want to permanently delete "${p.name}" (${p.code})? All associated project data, including tasks, milestones, stages, reminders, updates, and project-specific records, will be deleted.`}
+        onClose={() => setDeleting(false)} onConfirm={async () => { try { await deleteProject(p.id); toast.success('Project deleted successfully.'); navigate('/projects', { replace: true }) } catch (e) { toast.error(friendlyError(e)) } }} />
       {openTicket && <TicketDetail ticketId={openTicket} onClose={() => setOpenTicket(null)} onChanged={() => reload()} />}
     </div>)
 }
