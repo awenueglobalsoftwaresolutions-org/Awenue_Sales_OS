@@ -11,6 +11,7 @@ import { processDiscoveryJobs } from './routes/discovery.js'
 import { processSupportEmails, runSlaSweep } from './routes/supportEmail.js'
 import { sendTicketEmail } from './routes/ticketEmail.js'
 import { refreshTicketEmailStatus } from './routes/ticketEmailStatus.js'
+import * as github from './routes/github.js'
 
 export default {
   async fetch(request, env) {
@@ -62,6 +63,7 @@ export default {
         case 'GET /email/notifications/stats': return json(await resendEmail.getStats(request, env), 200, cors)
         case 'GET /email/notifications/logs': return json(await resendEmail.listLogs(request, url, env), 200, cors)
         case 'POST /webhooks/resend': case 'POST /api/webhooks/resend': return json(await resendEmail.handleWebhook(request, env), 200, cors)
+        case 'POST /webhooks/github': case 'POST /api/webhooks/github': return json(await github.handleWebhook(request, env), 200, cors)
         default: throw new HttpError(404, 'Not found')
       }
     } catch (e) {

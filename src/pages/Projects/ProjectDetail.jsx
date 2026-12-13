@@ -15,11 +15,36 @@ import ConfirmDialog from '../../components/common/ConfirmDialog'
 import { Field, FormFooter } from '../../components/forms/FormParts'
 import ProjectForm from '../../components/projects/ProjectForm'
 import TicketForm from '../../components/projects/TicketForm'
+import ProjectOverviewTab from '../../components/projects/ProjectOverviewTab'
+import ProjectStagesTab from '../../components/projects/ProjectStagesTab'
+import ProjectTasksTab from '../../components/projects/ProjectTasksTab'
+import ProjectTeamTab from '../../components/projects/ProjectTeamTab'
+import ProjectUpdatesTab from '../../components/projects/ProjectUpdatesTab'
+import ProjectTicketsTab from '../../components/projects/ProjectTicketsTab'
+import ProjectRemindersTab from '../../components/projects/ProjectRemindersTab'
+import ProjectDocsTab from '../../components/projects/ProjectDocsTab'
+import ProjectGitHubTab from '../../components/projects/ProjectGitHubTab'
+import ProjectInsightsTab from '../../components/projects/ProjectInsightsTab'
+import ProjectSprintsTab from '../../components/projects/ProjectSprintsTab'
+import ProjectTimeTab from '../../components/projects/ProjectTimeTab'
 import { Progress } from './ProjectsPage'
 import { useForm } from 'react-hook-form'
 import TicketDetail from '../Tickets/TicketDetail'
 
-const TABS = [['overview', 'Overview'], ['stages', 'Stages'], ['updates', 'Updates & history'], ['reminders', 'Reminders'], ['tickets', 'Support tickets']]
+const TABS = [
+  ['overview', 'Overview'],
+  ['stages', 'Stages'],
+  ['tasks', 'Tasks'],
+  ['team', 'Team'],
+  ['updates', 'Updates & history'],
+  ['reminders', 'Reminders'],
+  ['tickets', 'Support tickets'],
+  ['docs', 'Docs & deliverables'],
+  ['github', 'GitHub'],
+  ['insights', 'Insights'],
+  ['sprints', 'Sprints'],
+  ['time', 'Time tracking'],
+]
 const label = (list, v) => list.find((x) => x.value === v)?.label || v
 const STATUS_TONE = { not_started: 'gray', in_progress: 'blue', on_hold: 'amber', pending_client_approval: 'amber', under_review: 'indigo', completed: 'green', cancelled: 'red' }
 
@@ -196,17 +221,18 @@ export default function ProjectDetail() {
           className={`-mb-px whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-medium ${tab === k ? 'border-brand-600 text-brand-700' : 'border-transparent text-ink-500 hover:text-ink-900'}`}>{l}</button>)}
       </div>
 
-      {tab === 'overview' && (
-        <div className="grid gap-5 md:grid-cols-2">
-          <div className="rounded-2xl border border-ink-100 bg-white p-5 shadow-card"><p className="text-xs font-medium text-ink-500">Timeline</p><p className="mt-2 text-sm text-ink-900">Start {fmtDay(p.start_date)} · Expected completion {fmtDay(p.expected_end_date)}</p>{p.completed_at && <p className="mt-1 text-sm text-brand-700">Completed {fmtDateTime(p.completed_at)}</p>}</div>
-          <div className="rounded-2xl border border-ink-100 bg-white p-5 shadow-card"><p className="text-xs font-medium text-ink-500">Team</p><p className="mt-2 text-sm text-ink-900">{p.assignee?.full_name || 'Unassigned'}</p></div>
-          <div className="rounded-2xl border border-ink-100 bg-white p-5 shadow-card md:col-span-2"><p className="text-xs font-medium text-ink-500">Description</p><p className="mt-2 whitespace-pre-wrap text-sm text-ink-800">{p.description || '—'}</p></div>
-          {p.notes && <div className="rounded-2xl border border-ink-100 bg-white p-5 shadow-card md:col-span-2"><p className="text-xs font-medium text-ink-500">Notes</p><p className="mt-2 whitespace-pre-wrap text-sm text-ink-800">{p.notes}</p></div>}
-        </div>)}
-      {tab === 'stages' && <StagesTab projectId={p.id} workspaceId={p.workspace_id} canEdit={canEdit} onChanged={reload} />}
-      {tab === 'updates' && <UpdatesTab projectId={p.id} workspaceId={p.workspace_id} userId={profile.id} canEdit={canEdit} />}
-      {tab === 'reminders' && <RemindersTab projectId={p.id} workspaceId={p.workspace_id} userId={profile.id} canEdit={canEdit} canManage={canManage} />}
-      {tab === 'tickets' && <TicketsTab project={{ ...p, __userId: profile.id }} canCreate={can('tickets.create')} onOpen={setOpenTicket} />}
+      {tab === 'overview' && <ProjectOverviewTab project={p} />}
+      {tab === 'stages' && <ProjectStagesTab projectId={p.id} workspaceId={p.workspace_id} userId={profile.id} canEdit={canEdit} canManage={canManage} onChanged={reload} />}
+      {tab === 'tasks' && <ProjectTasksTab project={p} userId={profile.id} canEdit={canEdit} canManage={canManage} />}
+      {tab === 'team' && <ProjectTeamTab project={p} userId={profile.id} canEdit={canEdit} onChanged={reload} />}
+      {tab === 'updates' && <ProjectUpdatesTab projectId={p.id} workspaceId={p.workspace_id} userId={profile.id} canEdit={canEdit} />}
+      {tab === 'reminders' && <ProjectRemindersTab projectId={p.id} workspaceId={p.workspace_id} userId={profile.id} canEdit={canEdit} canManage={canManage} />}
+      {tab === 'tickets' && <ProjectTicketsTab project={p} userId={profile.id} canCreate={can('tickets.create')} canEdit={canEdit} onOpen={setOpenTicket} />}
+      {tab === 'docs' && <ProjectDocsTab project={p} userId={profile.id} canEdit={canEdit} canManage={canManage} />}
+      {tab === 'github' && <ProjectGitHubTab project={p} canEdit={canEdit} canManage={canManage} />}
+      {tab === 'insights' && <ProjectInsightsTab project={p} />}
+      {tab === 'sprints' && <ProjectSprintsTab project={p} canEdit={canEdit} />}
+      {tab === 'time' && <ProjectTimeTab project={p} userId={profile.id} canEdit={canEdit} canManage={canManage} />}
 
       <Modal open={editing} title="Edit project" onClose={() => setEditing(false)} size="lg">
         {editing && <ProjectForm lockOrg initial={{ ...p, organization_id: p.organization_id, assigned_to: p.assigned_to || '', start_date: p.start_date || '', expected_end_date: p.expected_end_date || '', description: p.description || '', notes: p.notes || '' }}
