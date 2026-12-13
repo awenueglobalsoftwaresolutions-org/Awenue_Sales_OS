@@ -214,6 +214,7 @@ export default function InvoiceDetail() {
           <button className="btn-ghost border border-ink-300" onClick={dup}><Copy className="h-4 w-4" />Duplicate</button>
           {!isClosed && can('invoices.edit') && <button className="btn-ghost border border-ink-300" onClick={() => setEditing(true)}><Pencil className="h-4 w-4" />Edit</button>}
           {!isClosed && can('invoices.approve') && <button className="btn-ghost border border-ink-300" onClick={() => send('manual')}><Send className="h-4 w-4" />Mark as sent</button>}
+          {!isClosed && can('invoices.edit') && d.status !== 'draft' && Number(d.balance) > 0 && <button className="btn-ghost border border-emerald-200 !text-emerald-700 hover:!bg-emerald-50" onClick={() => setAddingPayment(true)}><CheckCircle className="h-4 w-4" />Mark as paid</button>}
           {!isClosed && can('invoices.approve') && d.status !== 'draft' && <button className="btn-ghost border border-ink-300" onClick={() => setCancelling(true)}><XCircle className="h-4 w-4" />Cancel</button>}
           {d.status === 'draft' && can('invoices.edit') && <button className="btn-ghost border border-red-200 !text-red-600" onClick={() => setDeleting(true)}><Trash2 className="h-4 w-4" />Delete</button>}
         </div>
@@ -387,7 +388,7 @@ export default function InvoiceDetail() {
 
           {/* Payments */}
           <section className="rounded-xl border border-ink-100 bg-white p-5 shadow-card">
-            <div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-semibold">Payments</h2>{!isClosed && can('invoices.edit') && d.status !== 'draft' && Number(d.balance) > 0 && <button className="btn-ghost !py-1.5 text-xs" onClick={() => setAddingPayment(true)}>Record payment</button>}</div>
+            <div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-semibold">Payments</h2>{!isClosed && can('invoices.edit') && d.status !== 'draft' && Number(d.balance) > 0 && <button className="btn-ghost !py-1.5 text-xs border border-emerald-200 !text-emerald-700 hover:!bg-emerald-50" onClick={() => setAddingPayment(true)}><CheckCircle className="h-3.5 w-3.5" />Mark as paid</button>}</div>
             {(d.payments || []).length ? (d.payments || []).map((p) => (
               <div key={p.id} className="flex items-center justify-between gap-2 py-2 border-b border-ink-100 last:border-0 text-sm">
                 <div><p className="font-medium">{fmtMoney(p.amount, d.currency)}</p><p className="text-xs text-ink-500">{fmtDay(p.paid_on)} · {p.method?.replace('_', ' ') || '—'}{p.reference ? ` · ${p.reference}` : ''}</p></div>

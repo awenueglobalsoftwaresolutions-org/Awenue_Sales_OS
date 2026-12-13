@@ -173,17 +173,24 @@ export default function RolesSection() {
                   <span className="block truncate">{r.name}</span>
                   <span className="text-xs font-normal text-ink-500">{userCount(r.key)} {userCount(r.key) === 1 ? 'user' : 'users'}{r.is_system ? ' · built-in' : ''}</span>
                 </button>
-                {editable && !r.is_system && (
+                {editable && r.key !== 'super_admin' ? (
                   <button
                     type="button"
                     title={`Delete ${r.name}`}
                     aria-label={`Delete ${r.name}`}
-                    onClick={() => { setSelectedId(r.id); setDeleting(true) }}
-                    className="shrink-0 rounded-lg p-1.5 text-ink-400 hover:bg-red-50 hover:text-red-600"
+                    onClick={() => {
+                      const adminActive = (roles.data || []).some((x) => x.key === 'admin' && x.is_active !== false && x.id !== r.id)
+                      setReassignKey(adminActive ? 'admin' : '')
+                      setSelectedId(r.id)
+                      setDeleting(true)
+                    }}
+                    className="shrink-0 rounded-lg p-1.5 text-red-500 hover:bg-red-50 hover:text-red-700"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
-                )}
+                ) : r.key === 'super_admin' ? (
+                  <span className="shrink-0 rounded-md bg-ink-100 px-1.5 py-0.5 text-[10px] font-medium text-ink-500">Protected</span>
+                ) : null}
               </li>
             ))}
           </ul>
@@ -209,12 +216,24 @@ export default function RolesSection() {
                       <Copy className="h-3.5 w-3.5" />Duplicate
                     </button>
                   )}
-                  {editable && !role.is_system && (
+                  {editable && role.key !== 'super_admin' && (
                     <button type="button" className="btn-outline !py-1.5 text-xs" onClick={() => setEditingRole({ ...role })}>
                       <Pencil className="h-3.5 w-3.5" />Edit
                     </button>
                   )}
-                  {editable && !role.is_system && <button className="btn-ghost !text-red-600" onClick={() => { setReassignKey(''); setDeleting(true) }}><Trash2 className="h-4 w-4" />Delete role</button>}
+                  {editable && role.key !== 'super_admin' && (
+                    <button
+                      type="button"
+                      className="btn-ghost !text-red-600 hover:!bg-red-50"
+                      onClick={() => {
+                        const adminActive = (roles.data || []).some((x) => x.key === 'admin' && x.is_active !== false && x.id !== role.id)
+                        setReassignKey(adminActive ? 'admin' : '')
+                        setDeleting(true)
+                      }}
+                    >
+                      <Trash2 className="h-4 w-4" />Delete role
+                    </button>
+                  )}
                   {!locked && (
                     <>
                       <button className="btn-ghost" disabled={!dirty || saving} onClick={() => setDraft(new Set(saved.data))}>Reset</button>
