@@ -285,11 +285,12 @@ async function runGithubSync(request, env) {
     delivery_id: `sync-commit-${c.sha}`,
   }))
   if (commitRows.length) {
-    await supabase.rest('project_github_commits?on_conflict=delivery_id', {
+    const r = await supabase.rest('project_github_commits', {
       method: 'POST',
       headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
       body: JSON.stringify(commitRows),
     })
+    if (!r.ok) throw new HttpError(500, `Commits upsert failed: ${await r.text()}`)
   }
 
   const branchRows = (Array.isArray(branches) ? branches : []).map((b) => ({
@@ -300,11 +301,12 @@ async function runGithubSync(request, env) {
     last_commit_sha: b.commit?.sha || null,
   }))
   if (branchRows.length) {
-    await supabase.rest('project_github_branches?on_conflict=repository_id,branch_name', {
+    const r = await supabase.rest('project_github_branches', {
       method: 'POST',
-      headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+      headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
       body: JSON.stringify(branchRows),
     })
+    if (!r.ok) throw new HttpError(500, `Branches upsert failed: ${await r.text()}`)
   }
 
   const prRows = (Array.isArray(prs) ? prs : []).map((pr) => ({
@@ -321,11 +323,12 @@ async function runGithubSync(request, env) {
     delivery_id: `sync-pr-${repo.id}-${pr.number}`,
   }))
   if (prRows.length) {
-    await supabase.rest('project_github_pull_requests?on_conflict=delivery_id', {
+    const r = await supabase.rest('project_github_pull_requests', {
       method: 'POST',
       headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
       body: JSON.stringify(prRows),
     })
+    if (!r.ok) throw new HttpError(500, `PRs upsert failed: ${await r.text()}`)
   }
 
   const deployRows = (Array.isArray(deployments) ? deployments : []).map((d) => ({
