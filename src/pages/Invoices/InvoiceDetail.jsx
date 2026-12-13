@@ -211,7 +211,7 @@ export default function InvoiceDetail() {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {!isClosed && (can('invoices.approve') || can('invoices.edit')) && (
+          {d.status !== 'cancelled' && (can('invoices.approve') || can('invoices.edit')) && (
             <button
               className="btn-primary flex items-center gap-1.5 !bg-emerald-600 hover:!bg-emerald-700 !text-white shadow-sm"
               onClick={openSendConfirm}
@@ -251,7 +251,7 @@ export default function InvoiceDetail() {
               <p className="text-xs text-amber-700">Changes were made to this invoice after it was emailed on {fmtDate(emailLog?.sent_at)}. You can resend the updated invoice to notify the client.</p>
             </div>
           </div>
-          {!isClosed && (can('invoices.approve') || can('invoices.edit')) && (
+          {d.status !== 'cancelled' && (can('invoices.approve') || can('invoices.edit')) && (
             <button
               onClick={openSendConfirm}
               disabled={sendingEmail}
@@ -377,7 +377,7 @@ export default function InvoiceDetail() {
               )}
             </div>
 
-            {!isClosed && (can('invoices.approve') || can('invoices.edit')) && (
+            {d.status !== 'cancelled' && (can('invoices.approve') || can('invoices.edit')) && (
               <div className="mt-4 pt-3 border-t border-ink-100 flex flex-col gap-2">
                 <button
                   className="btn-primary w-full flex items-center justify-center gap-1.5 !bg-emerald-600 hover:!bg-emerald-700 !text-white text-xs !py-2"
@@ -414,7 +414,7 @@ export default function InvoiceDetail() {
           <section className="rounded-xl border border-ink-100 bg-white p-5 shadow-card">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-sm font-semibold">Send history</h2>
-              {!isClosed && (can('invoices.approve') || can('invoices.edit')) && (
+              {d.status !== 'cancelled' && (can('invoices.approve') || can('invoices.edit')) && (
                 <div className="flex gap-1">
                   <button className="btn-ghost !py-1 text-xs text-emerald-700 hover:bg-emerald-50 border border-emerald-200" onClick={openSendConfirm}>
                     <Mail className="h-3 w-3 inline mr-0.5" /> Email
