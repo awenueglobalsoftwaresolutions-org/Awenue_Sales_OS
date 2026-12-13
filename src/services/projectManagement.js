@@ -487,3 +487,18 @@ export async function createProjectTimeLog(values, { projectId, workspaceId, use
 
 export const deleteProjectTimeLog = (id) =>
   mustAffect(supabase.from('project_time_logs').delete().eq('id', id))
+
+export async function syncGithubRepo(repoId) {
+  const base = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
+  if (!base) throw new Error('VITE_API_URL is not configured')
+  const res = await fetch(`${base}/api/github/sync`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ repo_id: repoId }),
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok || data.error) {
+    throw new Error(data.error || `GitHub sync failed (${res.status})`)
+  }
+  return data
+}

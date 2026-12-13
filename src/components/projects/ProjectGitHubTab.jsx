@@ -6,6 +6,7 @@ import {
   GitCommit,
   GitPullRequest,
   Link2,
+  RefreshCw,
   Rocket,
   Settings,
   Trash2,
@@ -26,6 +27,7 @@ import {
   listGithubUserMappings,
   listProjectGithubRepos,
   listProjectTasks,
+  syncGithubRepo,
   upsertGithubUserMapping,
 } from '../../services/projectManagement'
 import { friendlyError } from '../../lib/errors'
@@ -47,6 +49,7 @@ const SUB_TABS = [
 
 export default function ProjectGitHubTab({ project, canEdit, canManage }) {
   const [subTab, setSubTab] = useState('overview')
+  const [syncingId, setSyncingId] = useState(null)
 
   const repos = useFetch(() => listProjectGithubRepos(project.id), [project.id])
   const mappings = useFetch(() => listGithubUserMappings(project.workspace_id), [project.workspace_id])
@@ -146,6 +149,30 @@ export default function ProjectGitHubTab({ project, canEdit, canManage }) {
                       <p className="text-xs text-ink-500">Default: {r.default_branch}</p>
                     </div>
                     <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={syncingId === r.id}
+                        onClick={async () => {
+                          setSyncingId(r.id)
+                          try {
+                            const res = await syncGithubRepo(r.id)
+                            const s = res.synced || {}
+                            toast.success(`Synced ${s.commits ?? 0} commits, ${s.branches ?? 0} branches, ${s.pull_requests ?? 0} PRs`)
+                            commits.reload()
+                            branches.reload()
+                            prs.reload()
+                            deployments.reload()
+                          } catch (err) {
+                            toast.error(friendlyError(err))
+                          } finally {
+                            setSyncingId(null)
+                          }
+                        }}
+                        className="inline-flex items-center gap-1 rounded-lg border border-ink-200 px-2.5 py-1 text-xs font-medium text-ink-700 hover:bg-ink-50 disabled:opacity-50"
+                      >
+                        <RefreshCw className={`h-3.5 w-3.5 ${syncingId === r.id ? 'animate-spin' : ''}`} />
+                        {syncingId === r.id ? 'Syncing…' : 'Sync Now'}
+                      </button>
                       <Badge tone={r.connection_status === 'connected' ? 'green' : 'amber'}>{r.connection_status}</Badge>
                       {r.repo_url && (
                         <a href={r.repo_url} target="_blank" rel="noreferrer" className="text-brand-600 hover:text-brand-800">
