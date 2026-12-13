@@ -226,13 +226,13 @@ async function runGithubSync(request, env) {
 
   if (repo_id) {
     const res = await supabase.rest(
-      `project_github_repositories?id=eq.${encodeURIComponent(repo_id)}&select=id,project_id,repo_owner,repo_name`
+      `project_github_repositories?id=eq.${encodeURIComponent(repo_id)}&select=id,workspace_id,project_id,repo_owner,repo_name`
     )
     const rows = res.ok ? await res.json() : []
     repo = rows?.[0] || null
   } else if (repo_owner && repo_name) {
     const res = await supabase.rest(
-      `project_github_repositories?repo_owner=eq.${encodeURIComponent(repo_owner)}&repo_name=eq.${encodeURIComponent(repo_name)}&select=id,project_id,repo_owner,repo_name`
+      `project_github_repositories?repo_owner=eq.${encodeURIComponent(repo_owner)}&repo_name=eq.${encodeURIComponent(repo_name)}&select=id,workspace_id,project_id,repo_owner,repo_name`
     )
     const rows = res.ok ? await res.json() : []
     repo = rows?.[0] || null
@@ -272,20 +272,20 @@ async function runGithubSync(request, env) {
   ])
 
   const commitRows = (Array.isArray(commits) ? commits : []).map((c) => ({
+    workspace_id: repo.workspace_id,
     project_id: repo.project_id,
     repository_id: repo.id,
     commit_sha: c.sha,
-    branch: null,
-    author_name: c.commit?.author?.name || c.author?.login || 'Unknown',
+    branch_name: null,
+    author_github_username: c.author?.login || c.commit?.author?.name || 'Unknown',
     author_email: c.commit?.author?.email || null,
-    committer_name: c.commit?.committer?.name || null,
-    message: c.commit?.message || '',
+    message: (c.commit?.message || '').slice(0, 2000),
     commit_url: c.html_url || null,
     committed_at: c.commit?.author?.date || new Date().toISOString(),
     delivery_id: `sync-commit-${c.sha}`,
   }))
   if (commitRows.length) {
-    const r = await supabase.rest('project_github_commits', {
+    const r = await supabase.rest('project_github_commits?on_conflict=project_id,commit_sha', {
       method: 'POST',
       headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
       body: JSON.stringify(commitRows),
@@ -294,27 +294,30 @@ async function runGithubSync(request, env) {
   }
 
   const branchRows = (Array.isArray(branches) ? branches : []).map((b) => ({
+    workspace_id: repo.workspace_id,
     project_id: repo.project_id,
     repository_id: repo.id,
     branch_name: b.name,
+    head_sha: b.commit?.sha || null,
     is_deleted: false,
-    last_commit_sha: b.commit?.sha || null,
+    last_updated_at: new Date().toISOString(),
   }))
   if (branchRows.length) {
-    const r = await supabase.rest('project_github_branches', {
+    const r = await supabase.rest('project_github_branches?on_conflict=project_id,repository_id,branch_name', {
       method: 'POST',
-      headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
+      headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
       body: JSON.stringify(branchRows),
     })
     if (!r.ok) throw new HttpError(500, `Branches upsert failed: ${await r.text()}`)
   }
 
   const prRows = (Array.isArray(prs) ? prs : []).map((pr) => ({
+    workspace_id: repo.workspace_id,
     project_id: repo.project_id,
     repository_id: repo.id,
     pr_number: pr.number,
     title: pr.title,
-    author_username: pr.user?.login || null,
+    author_github_username: pr.user?.login || null,
     source_branch: pr.head?.ref || '',
     target_branch: pr.base?.ref || '',
     status: pr.merged_at ? 'merged' : pr.state === 'closed' ? 'closed' : 'open',
@@ -332,6 +335,7 @@ async function runGithubSync(request, env) {
   }
 
   const deployRows = (Array.isArray(deployments) ? deployments : []).map((d) => ({
+    workspace_id: repo.workspace_id,
     project_id: repo.project_id,
     repository_id: repo.id,
     environment: d.environment || 'production',
@@ -342,7 +346,7 @@ async function runGithubSync(request, env) {
     delivery_id: `sync-deploy-${d.id}`,
   }))
   if (deployRows.length) {
-    await supabase.rest('project_github_deployments?on_conflict=delivery_id', {
+    await supabase.rest('project_github_deployments', {
       method: 'POST',
       headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
       body: JSON.stringify(deployRows),
