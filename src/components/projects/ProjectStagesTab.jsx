@@ -117,7 +117,7 @@ export default function ProjectStagesTab({ projectId, workspaceId, userId, canEd
       <p className="text-sm text-ink-500">
         {done} of {stageList.length} stages done. Stages run left to right, in order.
       </p>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" role="list" aria-label="Project stages">
+      <div className="-mx-1 flex snap-x gap-4 overflow-x-auto px-1 pb-3" role="list" aria-label="Project stages">
         {stageList.map((s) => {
           const [statusLabel, chip, edge] = STATUS[s.status] || STATUS.pending
           const owner = (profiles.data || []).find((p) => p.id === s.owner_id)
@@ -238,3 +238,4 @@ export default function ProjectStagesTab({ projectId, workspaceId, userId, canEd
     </div>
   )
 }
+

@@ -4,7 +4,7 @@ export const fmtDate = (d) => (d ? format(new Date(d), 'dd MMM yyyy') : '—')
 export const fmtDateTime = (d) => (d ? format(new Date(d), 'dd MMM yyyy, h:mm a') : '—')
 export const fullName = (p) => [p?.first_name, p?.last_name].filter(Boolean).join(' ')
 export const leadCode = (n) => `LD-${String(n).padStart(4, '0')}`
-export const fmtMoney = (v, currency = 'USD') => {
+export const fmtMoney = (v, currency = 'INR') => {
   if (v === null || v === undefined || v === '') return '—'
   try { return new Intl.NumberFormat('en-US', { style: 'currency', currency, maximumFractionDigits: 0 }).format(v) }
   catch { return `${currency} ${v}` }

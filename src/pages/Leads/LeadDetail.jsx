@@ -93,7 +93,7 @@ export default function LeadDetail() {
           ['Organization', l.organization && <Link className="text-brand-600 hover:underline" to={`/organizations/${l.organization.id}`}>{l.organization.name}</Link>],
           ['Website', l.website], ['Industry', l.industry], ['Location', location(l)],
           ['Source', l.source && labelOf(LEAD_SOURCES, l.source)], ['Interested service', l.interested_service],
-          ['Estimated budget', l.estimated_budget != null && fmtMoney(l.estimated_budget)],
+          ['Estimated budget', l.estimated_budget != null && fmtMoney(l.estimated_budget, l.budget_currency || 'INR')],
           ['Assigned to', l.assignee?.full_name || 'Unassigned'], ['Created', fmtDate(l.created_at)], ['Last updated', fmtDate(l.updated_at)],
           ['Lead score', <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${Number(l.lead_score) >= 60 ? 'bg-brand-50 text-brand-700' : Number(l.lead_score) >= 30 ? 'bg-amber-50 text-amber-700' : 'bg-ink-100 text-ink-600'}`}>{Number(l.lead_score) || 0} / 100</span>],
           ['Decision maker', { unknown: 'Not known', yes: 'Yes, decides', influencer: 'Influences the decision', no: 'No' }[l.decision_maker] || 'Not known'],
