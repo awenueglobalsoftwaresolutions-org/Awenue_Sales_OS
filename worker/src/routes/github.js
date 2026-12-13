@@ -254,6 +254,12 @@ async function runGithubSync(request, env) {
 
   const ghGet = async (path) => {
     const res = await fetch(`https://api.github.com/repos/${owner}/${name}${path}`, { headers: ghHeaders })
+    if (res.status === 401 || res.status === 403 || res.status === 404) {
+      throw new HttpError(
+        400,
+        `GitHub API returned ${res.status} for ${repo.repo_owner}/${repo.repo_name}. For private repos, set GITHUB_TOKEN in Cloudflare Worker secrets.`
+      )
+    }
     if (!res.ok) return []
     return await res.json().catch(() => [])
   }
