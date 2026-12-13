@@ -19,7 +19,6 @@ export default function ConvertLeadModal({ lead, onClose, onDone }) {
   const name = fullName(lead)
   const form = useForm({
     resolver: zodResolver(schema),
-    defaultValues: { title: [lead.organization?.name || name, lead.interested_service].filter(Boolean).join(' – '), value: lead.estimated_budget ?? '', currency: 'USD' },
     defaultValues: { title: [lead.organization?.name || name, lead.interested_service].filter(Boolean).join(' – '), value: lead.estimated_budget ?? '', currency: lead.budget_currency || 'INR' },
   })
   const { register, formState: { errors, isSubmitting } } = form

@@ -156,9 +156,61 @@ export async function saveRolePermissions(roleId, add, remove) {
   if (add.length) await supabase.from('role_permissions').insert(add.map((permission) => ({ role_id: roleId, permission }))).then(ok)
 }
 const slug = (s) => { const k = s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40); return /^[a-z]/.test(k) ? k : `r_${k}` }
-export async function createRole({ name, description }, profile) {
-  const { data, error } = await supabase.from('roles').insert({ workspace_id: profile.workspace_id, key: slug(name), name: name.trim(), description: (description || '').trim() }).select().single()
+export async function createRole({ name, description, category, is_active = true }, profile) {
+  const { data, error } = await supabase
+    .from('roles')
+    .insert({
+      workspace_id: profile.workspace_id,
+      key: slug(name),
+      name: name.trim(),
+      description: (description || '').trim(),
+      category: category?.trim() || null,
+      is_active,
+      created_by: profile.id,
+    })
+    .select()
+    .single()
   if (error) throw error
   return data
 }
+export const updateRole = (id, patch) =>
+  mustAffect(supabase.from('roles').update(clean({ ...patch, updated_at: new Date().toISOString() })).eq('id', id))
 export const deleteRole = (id) => mustAffect(supabase.from('roles').delete().eq('id', id))
+
+export async function reassignAndDeleteRole(roleId, targetRoleKey = null) {
+  const { data, error } = await supabase.rpc('reassign_and_delete_role', {
+    p_role_id: roleId,
+    p_target_role_key: targetRoleKey || null,
+  })
+  if (error) throw error
+  return data
+}
+
+export async function duplicateRole(sourceRoleId, newName, description = null) {
+  const { data, error } = await supabase.rpc('duplicate_role', {
+    p_source_role_id: sourceRoleId,
+    p_new_name: newName,
+    p_description: description || null,
+  })
+  if (error) throw error
+  return data
+}
+
+export async function assignUsersToRole(roleKey, userIds) {
+  const { data, error } = await supabase.rpc('assign_users_to_role', {
+    p_role_key: roleKey,
+    p_user_ids: userIds,
+  })
+  if (error) throw error
+  return data
+}
+
+export async function listRbacAuditLogs() {
+  const { data, error } = await supabase
+    .from('rbac_audit_logs')
+    .select('*, actor:profiles!rbac_audit_logs_actor_id_fkey(id,full_name,email)')
+    .order('created_at', { ascending: false })
+    .limit(50)
+  if (error) return []
+  return data || []
+}

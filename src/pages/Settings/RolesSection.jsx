@@ -2,14 +2,27 @@ import { useEffect, useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { CheckSquare, Copy, Plus, Shield, Sparkles, Trash2, Zap } from 'lucide-react'
+import { CheckSquare, Copy, History, Pencil, Plus, Shield, Sparkles, Trash2, UserPlus, Zap } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuth } from '../../contexts/AuthContext'
 import { useFetch } from '../../hooks/useFetch'
 import { useFormSubmit } from '../../hooks/useFormSubmit'
 import { friendlyError } from '../../lib/errors'
 import { ACTION_LABELS, ACTION_ORDER, MODULE_LABELS, UPCOMING_MODULES } from '../../constants/permissions'
-import { createRole, deleteRole, listPermissions, listRolePermissions, listRoles, listUsers, saveRolePermissions } from '../../services/settings'
+import {
+  assignUsersToRole,
+  createRole,
+  deleteRole,
+  duplicateRole,
+  listPermissions,
+  listRbacAuditLogs,
+  listRolePermissions,
+  listRoles,
+  listUsers,
+  reassignAndDeleteRole,
+  saveRolePermissions,
+  updateRole,
+} from '../../services/settings'
 import { Field, FormError, FormFooter } from '../../components/forms/FormParts'
 import Badge from '../../components/common/Badge'
 import ConfirmDialog from '../../components/common/ConfirmDialog'
@@ -51,8 +64,28 @@ export default function RolesSection() {
   const [draft, setDraft] = useState(new Set())
   const [saving, setSaving] = useState(false)
   const [creating, setCreating] = useState(false)
+  const [editingRole, setEditingRole] = useState(null)
   const [deleting, setDeleting] = useState(false)
+  const [duplicatingRole, setDuplicatingRole] = useState(null)
+  const [assigningRole, setAssigningRole] = useState(null)
+  const [showAudit, setShowAudit] = useState(false)
   const [cloningRole, setCloningRole] = useState(false)
+
+  // Delete / Reassign state
+  const [reassignKey, setReassignKey] = useState('')
+  const [deleteBusy, setDeleteBusy] = useState(false)
+
+  // Duplicate state
+  const [dupName, setDupName] = useState('')
+  const [dupDesc, setDupDesc] = useState('')
+  const [dupBusy, setDupBusy] = useState(false)
+
+  // Assign users state
+  const [userSearch, setUserSearch] = useState('')
+  const [selectedUserIds, setSelectedUserIds] = useState([])
+  const [assignBusy, setAssignBusy] = useState(false)
+
+  const auditLogs = useFetch(() => (showAudit ? listRbacAuditLogs() : Promise.resolve([])), [showAudit])
 
   useEffect(() => { if (saved.data) setDraft(new Set(saved.data)) }, [saved.data])
   const modules = useMemo(() => { const m = new Map(); (catalog.data || []).forEach((p) => { if (!m.has(p.module)) m.set(p.module, new Map()); m.get(p.module).set(p.action, p.key) }); return m }, [catalog.data])
@@ -112,7 +145,24 @@ export default function RolesSection() {
   if (roles.error || catalog.error) return <ErrorState message={roles.error || catalog.error} onRetry={() => { roles.reload(); catalog.reload() }} />
 
   return (
-    <Card title="Roles & permissions" description="Choose what each role can do in every module. Changes apply to everyone with that role the next time they open the app. The database enforces these rules, not just the screens.">
+    <Card
+      title="Roles & Permissions"
+      description="Manage user roles, control module access, and configure permissions across your organization."
+      actions={
+        <div className="flex flex-wrap items-center gap-2">
+          {editable && (
+            <button type="button" className="btn-outline !py-1.5 text-xs" onClick={() => setShowAudit(true)}>
+              <History className="h-3.5 w-3.5" />Audit Log
+            </button>
+          )}
+          {editable && (
+            <button type="button" className="btn-primary !py-1.5 text-xs" onClick={() => setCreating(true)}>
+              <Plus className="h-3.5 w-3.5" />Add New Role
+            </button>
+          )}
+        </div>
+      }
+    >
       {!editable && <p className="mb-3 rounded-lg bg-ink-50 p-3 text-sm text-ink-700">You can view roles but not change them.</p>}
       <div className="flex flex-col gap-5 lg:flex-row">
         <div className="shrink-0 lg:w-56">
@@ -149,7 +199,22 @@ export default function RolesSection() {
                   <p className="text-xs text-ink-500">{role.description || 'Configurable role permissions across all system modules.'}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  {editable && !role.is_system && <button className="btn-ghost !text-red-600" onClick={() => setDeleting(true)}><Trash2 className="h-4 w-4" />Delete role</button>}
+                  {editable && (
+                    <button type="button" className="btn-outline !py-1.5 text-xs" onClick={() => { setAssigningRole(role); setSelectedUserIds([]); setUserSearch('') }}>
+                      <UserPlus className="h-3.5 w-3.5" />Assign Users
+                    </button>
+                  )}
+                  {editable && (
+                    <button type="button" className="btn-outline !py-1.5 text-xs" onClick={() => { setDuplicatingRole(role); setDupName(`${role.name} Copy`); setDupDesc(role.description || '') }}>
+                      <Copy className="h-3.5 w-3.5" />Duplicate
+                    </button>
+                  )}
+                  {editable && !role.is_system && (
+                    <button type="button" className="btn-outline !py-1.5 text-xs" onClick={() => setEditingRole({ ...role })}>
+                      <Pencil className="h-3.5 w-3.5" />Edit
+                    </button>
+                  )}
+                  {editable && !role.is_system && <button className="btn-ghost !text-red-600" onClick={() => { setReassignKey(''); setDeleting(true) }}><Trash2 className="h-4 w-4" />Delete role</button>}
                   {!locked && (
                     <>
                       <button className="btn-ghost" disabled={!dirty || saving} onClick={() => setDraft(new Set(saved.data))}>Reset</button>
@@ -274,8 +339,145 @@ export default function RolesSection() {
         </div>
       </div>
       {creating && <NewRoleModal onClose={() => setCreating(false)} onDone={(id) => { setCreating(false); setSelectedId(id); roles.reload() }} />}
-      <ConfirmDialog open={deleting} title="Delete role?" message={role && userCount(role.key) > 0 ? `${userCount(role.key)} user(s) still have this role. Move them to another role first.` : `The “${role?.name}” role will be deleted.`}
-        onConfirm={async () => { await deleteRole(roleId); toast.success('Role deleted'); setDeleting(false); setSelectedId(null); roles.reload() }} onClose={() => setDeleting(false)} />
+
+      {/* Edit Role Modal */}
+      <Modal open={Boolean(editingRole)} title={`Edit Role · ${editingRole?.name || ''}`} onClose={() => setEditingRole(null)} size="sm">
+        {editingRole && (
+          <form onSubmit={async (e) => {
+            e.preventDefault()
+            try {
+              await updateRole(editingRole.id, { name: editingRole.name.trim(), description: editingRole.description?.trim() || '', is_active: editingRole.is_active ?? true })
+              toast.success('Role updated')
+              setEditingRole(null)
+              roles.reload()
+            } catch (err) { toast.error(friendlyError(err)) }
+          }} className="space-y-4">
+            <Field label="Role Name" required><input className="input" value={editingRole.name} onChange={(e) => setEditingRole({ ...editingRole, name: e.target.value })} required /></Field>
+            <Field label="Description"><textarea rows={2} className="input" value={editingRole.description || ''} onChange={(e) => setEditingRole({ ...editingRole, description: e.target.value })} /></Field>
+            <label className="flex items-center gap-2 text-sm text-ink-700">
+              <input type="checkbox" checked={editingRole.is_active !== false} onChange={(e) => setEditingRole({ ...editingRole, is_active: e.target.checked })} />
+              Active
+            </label>
+            <FormFooter busy={false} onCancel={() => setEditingRole(null)} label="Save Changes" />
+          </form>
+        )}
+      </Modal>
+
+      {/* Duplicate Role Modal */}
+      <Modal open={Boolean(duplicatingRole)} title={`Duplicate Role · ${duplicatingRole?.name || ''}`} onClose={() => !dupBusy && setDuplicatingRole(null)} size="sm">
+        {duplicatingRole && (
+          <form onSubmit={async (e) => {
+            e.preventDefault()
+            setDupBusy(true)
+            try {
+              const created = await duplicateRole(duplicatingRole.id, dupName, dupDesc)
+              toast.success('Role duplicated')
+              setDuplicatingRole(null)
+              setSelectedId(created.id)
+              roles.reload()
+            } catch (err) { toast.error(friendlyError(err)) } finally { setDupBusy(false) }
+          }} className="space-y-4">
+            <Field label="New Role Name" required><input className="input" value={dupName} onChange={(e) => setDupName(e.target.value)} required /></Field>
+            <Field label="Description"><textarea rows={2} className="input" value={dupDesc} onChange={(e) => setDupDesc(e.target.value)} /></Field>
+            <FormFooter busy={dupBusy} onCancel={() => setDuplicatingRole(null)} label="Duplicate Role" />
+          </form>
+        )}
+      </Modal>
+
+      {/* Assign Users Modal */}
+      <Modal open={Boolean(assigningRole)} title={`Assign Users to ${assigningRole?.name || ''}`} onClose={() => !assignBusy && setAssigningRole(null)} size="md">
+        {assigningRole && (
+          <form onSubmit={async (e) => {
+            e.preventDefault()
+            if (!selectedUserIds.length) { toast.error('Select at least one user.'); return }
+            setAssignBusy(true)
+            try {
+              await assignUsersToRole(assigningRole.key, selectedUserIds)
+              toast.success(`Assigned ${selectedUserIds.length} user(s) to ${assigningRole.name}`)
+              setAssigningRole(null)
+              users.reload()
+            } catch (err) { toast.error(friendlyError(err)) } finally { setAssignBusy(false) }
+          }} className="space-y-4">
+            <input className="input text-sm" placeholder="Search employees by name or email..." value={userSearch} onChange={(e) => setUserSearch(e.target.value)} />
+            <div className="max-h-56 space-y-1 overflow-y-auto rounded-xl border border-ink-200 p-2">
+              {(users.data || []).filter((u) => `${u.full_name || ''} ${u.email || ''}`.toLowerCase().includes(userSearch.toLowerCase())).map((u) => {
+                const checked = selectedUserIds.includes(u.id)
+                return (
+                  <label key={u.id} className="flex cursor-pointer items-center justify-between rounded-lg px-2 py-1.5 text-sm hover:bg-ink-50">
+                    <span className="flex items-center gap-2">
+                      <input type="checkbox" checked={checked} onChange={() => setSelectedUserIds((prev) => checked ? prev.filter((id) => id !== u.id) : [...prev, u.id])} />
+                      <span className="font-medium text-ink-800">{u.full_name || u.email}</span>
+                    </span>
+                    <Badge tone="gray">{u.role}</Badge>
+                  </label>
+                )
+              })}
+            </div>
+            <FormFooter busy={assignBusy} onCancel={() => setAssigningRole(null)} label="Assign Selected Users" />
+          </form>
+        )}
+      </Modal>
+
+      {/* Delete Role + Reassignment Modal */}
+      <Modal open={deleting} title="Delete Role?" onClose={() => !deleteBusy && setDeleting(false)} size="sm">
+        {role && (
+          <div className="space-y-4">
+            <p className="text-sm text-ink-700">
+              Are you sure you want to delete the role <strong>"{role.name}"</strong>?
+            </p>
+            {userCount(role.key) > 0 && (
+              <div className="space-y-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                <p className="font-semibold">{userCount(role.key)} user(s) currently have this role.</p>
+                <p>Select another role to reassign them before deletion (user accounts will not be deleted):</p>
+                <select className="input !py-1.5 text-xs bg-white" value={reassignKey} onChange={(e) => setReassignKey(e.target.value)} required>
+                  <option value="">Choose target role...</option>
+                  {(roles.data || []).filter((r) => r.id !== role.id && r.is_active !== false).map((r) => (
+                    <option key={r.id} value={r.key}>{r.name}</option>
+                  ))}
+                </select>
+              </div>
+            )}
+            <div className="flex justify-end gap-2 pt-2">
+              <button type="button" className="btn-ghost" onClick={() => setDeleting(false)} disabled={deleteBusy}>Cancel</button>
+              <button
+                type="button"
+                disabled={deleteBusy || (userCount(role.key) > 0 && !reassignKey)}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
+                onClick={async () => {
+                  setDeleteBusy(true)
+                  try {
+                    await reassignAndDeleteRole(role.id, reassignKey || null)
+                    toast.success('Role deleted')
+                    setDeleting(false)
+                    setSelectedId(null)
+                    roles.reload()
+                    users.reload()
+                  } catch (err) {
+                    toast.error(friendlyError(err))
+                  } finally {
+                    setDeleteBusy(false)
+                  }
+                }}
+              >
+                {deleteBusy ? 'Deleting…' : 'Delete Role'}
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      {/* RBAC Audit Log Modal */}
+      <Modal open={showAudit} title="RBAC Audit Log" onClose={() => setShowAudit(false)} size="lg">
+        <div className="max-h-96 divide-y divide-ink-100 overflow-y-auto">
+          {(auditLogs.data || []).map((log) => (
+            <div key={log.id} className="py-2.5 text-xs">
+              <p className="font-medium text-ink-900">{log.action.replace(/_/g, ' ')} · <span className="font-mono text-brand-700">{log.target_role_key}</span></p>
+              <p className="text-ink-500">{log.actor?.full_name || 'Super Admin'} · {new Date(log.created_at).toLocaleString()}</p>
+            </div>
+          ))}
+          {!(auditLogs.data || []).length && <p className="py-6 text-center text-sm text-ink-500">No RBAC audit events recorded yet.</p>}
+        </div>
+      </Modal>
     </Card>
   )
 }
