@@ -204,6 +204,15 @@ export async function handleWebhook(request, env) {
 }
 
 export async function handleGithubSync(request, env) {
+  try {
+    return await runGithubSync(request, env)
+  } catch (err) {
+    if (err instanceof HttpError) throw err
+    throw new HttpError(500, err?.message || String(err))
+  }
+}
+
+async function runGithubSync(request, env) {
   let body = {}
   try {
     body = await request.json()
@@ -216,22 +225,17 @@ export async function handleGithubSync(request, env) {
   let repo = null
 
   if (repo_id) {
-    const { data, error } = await supabase
-      .from('project_github_repositories')
-      .select('id, project_id, repo_owner, repo_name')
-      .eq('id', repo_id)
-      .maybeSingle()
-    if (error) throw new HttpError(500, error.message)
-    repo = data
+    const res = await supabase.rest(
+      `project_github_repositories?id=eq.${encodeURIComponent(repo_id)}&select=id,project_id,repo_owner,repo_name`
+    )
+    const rows = res.ok ? await res.json() : []
+    repo = rows?.[0] || null
   } else if (repo_owner && repo_name) {
-    const { data, error } = await supabase
-      .from('project_github_repositories')
-      .select('id, project_id, repo_owner, repo_name')
-      .eq('repo_owner', repo_owner)
-      .eq('repo_name', repo_name)
-      .maybeSingle()
-    if (error) throw new HttpError(500, error.message)
-    repo = data
+    const res = await supabase.rest(
+      `project_github_repositories?repo_owner=eq.${encodeURIComponent(repo_owner)}&repo_name=eq.${encodeURIComponent(repo_name)}&select=id,project_id,repo_owner,repo_name`
+    )
+    const rows = res.ok ? await res.json() : []
+    repo = rows?.[0] || null
   }
 
   if (!repo) {
@@ -263,8 +267,10 @@ export async function handleGithubSync(request, env) {
 
   let syncedCommits = 0
   for (const c of Array.isArray(commits) ? commits : []) {
-    const { error } = await supabase.from('project_github_commits').upsert(
-      {
+    const res = await supabase.rest('project_github_commits?on_conflict=delivery_id', {
+      method: 'POST',
+      headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
+      body: JSON.stringify({
         project_id: repo.project_id,
         repository_id: repo.id,
         commit_sha: c.sha,
@@ -276,32 +282,34 @@ export async function handleGithubSync(request, env) {
         commit_url: c.html_url || null,
         committed_at: c.commit?.author?.date || new Date().toISOString(),
         delivery_id: `sync-commit-${c.sha}`,
-      },
-      { onConflict: 'delivery_id', ignoreDuplicates: true }
-    )
-    if (!error) syncedCommits++
+      }),
+    })
+    if (res.ok) syncedCommits++
   }
 
   let syncedBranches = 0
   for (const b of Array.isArray(branches) ? branches : []) {
-    const { error } = await supabase.from('project_github_branches').upsert(
-      {
+    const res = await supabase.rest('project_github_branches?on_conflict=repository_id,branch_name', {
+      method: 'POST',
+      headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify({
         project_id: repo.project_id,
         repository_id: repo.id,
         branch_name: b.name,
         is_deleted: false,
         last_commit_sha: b.commit?.sha || null,
-      },
-      { onConflict: 'repository_id,branch_name' }
-    )
-    if (!error) syncedBranches++
+      }),
+    })
+    if (res.ok) syncedBranches++
   }
 
   let syncedPrs = 0
   for (const pr of Array.isArray(prs) ? prs : []) {
     const status = pr.merged_at ? 'merged' : pr.state === 'closed' ? 'closed' : 'open'
-    const { error } = await supabase.from('project_github_pull_requests').upsert(
-      {
+    const res = await supabase.rest('project_github_pull_requests?on_conflict=delivery_id', {
+      method: 'POST',
+      headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
+      body: JSON.stringify({
         project_id: repo.project_id,
         repository_id: repo.id,
         pr_number: pr.number,
@@ -313,16 +321,17 @@ export async function handleGithubSync(request, env) {
         pr_url: pr.html_url || null,
         updated_at: pr.updated_at || new Date().toISOString(),
         delivery_id: `sync-pr-${repo.id}-${pr.number}`,
-      },
-      { onConflict: 'delivery_id', ignoreDuplicates: true }
-    )
-    if (!error) syncedPrs++
+      }),
+    })
+    if (res.ok) syncedPrs++
   }
 
   let syncedDeployments = 0
   for (const d of Array.isArray(deployments) ? deployments : []) {
-    const { error } = await supabase.from('project_github_deployments').upsert(
-      {
+    const res = await supabase.rest('project_github_deployments?on_conflict=delivery_id', {
+      method: 'POST',
+      headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
+      body: JSON.stringify({
         project_id: repo.project_id,
         repository_id: repo.id,
         environment: d.environment || 'production',
@@ -331,10 +340,9 @@ export async function handleGithubSync(request, env) {
         deployment_url: d.url || null,
         updated_at: d.updated_at || new Date().toISOString(),
         delivery_id: `sync-deploy-${d.id}`,
-      },
-      { onConflict: 'delivery_id', ignoreDuplicates: true }
-    )
-    if (!error) syncedDeployments++
+      }),
+    })
+    if (res.ok) syncedDeployments++
   }
 
   return {
