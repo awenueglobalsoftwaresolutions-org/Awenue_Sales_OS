@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+e import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { AlertCircle, CheckCircle2, Clock, CreditCard, FileEdit, Plus, Receipt, Send } from 'lucide-react'
 import { toast } from 'sonner'
@@ -93,14 +93,6 @@ export default function InvoicesPage() {
     } },
     { key: 'balance', header: 'Remaining', render: (r) => Number(r.balance) > 0 ? <span className="font-medium text-amber-600">{fmtMoney(r.balance, r.currency)}</span> : '—' },
     { key: 'status', header: 'Status', render: (r) => <Badge tone={STATUS_TONE[effectiveStatus(r, today())] || 'gray'}>{effectiveStatus(r, today()).replace('_', ' ')}</Badge> },
-    { key: 'pay', header: '', className: 'w-32', render: (r) => (
-      can('invoices.edit') && Number(r.balance) > 0 && r.status !== 'cancelled' ? (
-        <button type="button" onClick={(e) => openPayModal(e, r)}
-          className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-100">
-          <CreditCard className="h-3.5 w-3.5" />Record Payment
-        </button>
-      ) : null
-    ) },
   ]
   const addButton = can('invoices.create') && <button className="btn-primary" onClick={() => setCreating(true)}><Plus className="h-4 w-4" />New invoice</button>
   const hasOverdue = s && Object.values(s.overdue || {}).some((v) => Number(v) > 0)
