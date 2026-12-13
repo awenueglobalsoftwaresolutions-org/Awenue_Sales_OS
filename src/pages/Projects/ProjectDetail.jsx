@@ -61,7 +61,7 @@ function StagesTab({ projectId, workspaceId, canEdit, onChanged }) {
   return (
     <div className="space-y-3">
       <p className="text-sm text-ink-500">{done} of {stages.data.length} stages done. Stages run left to right, in order.</p>
-      <div className="-mx-1 flex snap-x gap-4 overflow-x-auto px-1 pb-3" role="list" aria-label="Project stages">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" role="list" aria-label="Project stages">
         {stages.data.map((s) => {
           const [label, chip, edge] = STATUS[s.status]
           return (
@@ -216,7 +216,7 @@ export default function ProjectDetail() {
         </div>
       </div>
 
-      <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-ink-200">
+      <div role="tablist" className="flex flex-wrap gap-1 border-b border-ink-200">
         {TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setSp({ tab: k }, { replace: true })}
           className={`-mb-px whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-medium ${tab === k ? 'border-brand-600 text-brand-700' : 'border-transparent text-ink-500 hover:text-ink-900'}`}>{l}</button>)}
       </div>
