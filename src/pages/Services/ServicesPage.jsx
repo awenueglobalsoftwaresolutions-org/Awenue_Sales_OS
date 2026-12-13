@@ -75,6 +75,8 @@ export default function ServicesPage() {
   const [query, setQuery] = useState('')
   const [editingService, setEditingService] = useState(null)
   const [deletingService, setDeletingService] = useState(null)
+  const [selectedIds, setSelectedIds] = useState(() => new Set())
+  const [bulkDeleting, setBulkDeleting] = useState(false)
   const [io, setIo] = useState(null)
   const [editingProvider, setEditingProvider] = useState(null)
   const [editingPlan, setEditingPlan] = useState(null)
@@ -85,6 +87,23 @@ export default function ServicesPage() {
   const refresh = () => { services.reload(); providers.reload(); plans.reload(); history.reload() }
   const persist = async (fn, success) => { try { await fn(); toast.success(success); refresh() } catch (e) { toast.error(friendlyError(e)) } }
   const visible = useMemo(() => (services.data || []).filter((s) => (kind === 'all' || s.kind === kind) && `${s.name} ${s.category || ''} ${s.short_description || ''} ${s.long_description || ''} ${(s.keywords || []).join(' ')}`.toLowerCase().includes(query.toLowerCase())), [services.data, kind, query])
+  const allVisibleSelected = visible.length > 0 && visible.every((s) => selectedIds.has(s.id))
+  const toggleSelectAll = () => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev)
+      if (allVisibleSelected) visible.forEach((s) => next.delete(s.id))
+      else visible.forEach((s) => next.add(s.id))
+      return next
+    })
+  }
+  const toggleSelectOne = (id) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
   const planStatus = (p) => {
     if (p.pricing_status) return p.pricing_status
     return p.verification_status !== 'verified' ? 'unverified' : new Date(p.last_verified_at).getTime() < Date.now() - 90 * 86400000 ? 'outdated' : 'current'
@@ -95,14 +114,39 @@ export default function ServicesPage() {
     <div className="flex gap-1 overflow-x-auto rounded-xl border border-ink-100 bg-white p-1.5" role="tablist" aria-label="Service management sections">{[['catalogue', 'Catalogue'], ['providers', 'Providers & plans'], ['history', 'Price history']].map(([key, name]) => <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium ${tab === key ? 'bg-brand-50 text-brand-700' : 'text-ink-600 hover:bg-ink-50'}`}>{name}</button>)}</div>
 
     {tab === 'catalogue' && <section className="overflow-hidden rounded-xl border border-ink-100 bg-white shadow-card">
-      <div className="flex flex-wrap items-center gap-3 border-b border-ink-100 p-4"><label className="relative min-w-48 flex-1"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" /><input className={`${input} pl-9`} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search title, category, keywords" aria-label="Search services" /></label><SlidersHorizontal className="h-4 w-4 text-ink-400" /><select className={`${input} w-full sm:!w-auto`} value={kind} onChange={(e) => setKind(e.target.value)}><option value="all">All services</option><option value="company">Company services</option><option value="third_party">Third-party services</option></select></div>
+      <div className="flex flex-wrap items-center gap-3 border-b border-ink-100 p-4">
+        {editable && visible.length > 0 && (
+          <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-ink-700">
+            <input type="checkbox" checked={allVisibleSelected} onChange={toggleSelectAll} aria-label="Select all visible services" />
+            Select All
+          </label>
+        )}
+        <label className="relative min-w-48 flex-1"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" /><input className={`${input} pl-9`} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search title, category, keywords" aria-label="Search services" /></label>
+        <SlidersHorizontal className="h-4 w-4 text-ink-400" />
+        <select className={`${input} w-full sm:!w-auto`} value={kind} onChange={(e) => setKind(e.target.value)}><option value="all">All services</option><option value="company">Company services</option><option value="third_party">Third-party services</option></select>
+        {editable && selectedIds.size > 0 && (
+          <button type="button" className="btn-outline !border-rose-200 !text-rose-600 hover:!bg-rose-50" onClick={() => setBulkDeleting(true)}>
+            <Trash2 className="h-4 w-4" />Delete Selected ({selectedIds.size})
+          </button>
+        )}
+      </div>
       {services.loading && !services.data ? <Spinner /> : services.error ? <ErrorState message={services.error} onRetry={services.reload} /> : !visible.length ? <p className="px-5 py-12 text-center text-sm text-ink-500">No services found. Add a company or third-party service to begin.</p> : <div className="grid gap-4 p-4 sm:grid-cols-2 xl:grid-cols-3">{visible.map((s) => {
           const servicePlans = (plans.data || []).filter((p) => p.service_id === s.id)
           const isCompany = s.kind === 'company'
           return (
             <article key={s.id} className={`flex flex-col rounded-xl border bg-white p-5 shadow-card transition hover:shadow-lg ${s.is_active ? 'border-ink-100' : 'border-dashed border-ink-200 opacity-80'}`}>
               <div className="flex items-start justify-between gap-3">
-                <div className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg ${isCompany ? 'bg-brand-50 text-brand-700' : 'bg-blue-50 text-blue-700'}`}><Server className="h-5 w-5" aria-hidden /></div>
+                <div className="flex items-center gap-2.5">
+                  {editable && (
+                    <input
+                      type="checkbox"
+                      checked={selectedIds.has(s.id)}
+                      onChange={() => toggleSelectOne(s.id)}
+                      aria-label={`Select ${s.name}`}
+                    />
+                  )}
+                  <div className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg ${isCompany ? 'bg-brand-50 text-brand-700' : 'bg-blue-50 text-blue-700'}`}><Server className="h-5 w-5" aria-hidden /></div>
+                </div>
                 {editable && (
                   <div className="flex items-center gap-1">
                     <button
@@ -193,6 +237,24 @@ export default function ServicesPage() {
           const res = await deleteCatalogueService(target.id, profile.id)
           toast.success(res?.deactivated ? 'Service deactivated (used in historical invoices)' : 'Service deleted')
           refresh()
+        }}
+      />
+    )}
+    {bulkDeleting && (
+      <ConfirmDialog
+        open
+        danger
+        title={`Delete ${selectedIds.size} selected service(s)?`}
+        message="Services used on historical invoices will be safely deactivated; others will be permanently deleted."
+        confirmLabel="Delete selected"
+        onCancel={() => setBulkDeleting(false)}
+        onConfirm={async () => {
+          const ids = [...selectedIds]
+          setBulkDeleting(false)
+          await persist(async () => {
+            await Promise.all(ids.map((id) => deleteCatalogueService(id, profile.id)))
+            setSelectedIds(new Set())
+          }, `${ids.length} service(s) processed`)
         }}
       />
     )}
