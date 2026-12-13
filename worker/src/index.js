@@ -64,7 +64,7 @@ export default {
         case 'GET /email/notifications/logs': return json(await resendEmail.listLogs(request, url, env), 200, cors)
         case 'POST /webhooks/resend': case 'POST /api/webhooks/resend': return json(await resendEmail.handleWebhook(request, env), 200, cors)
         case 'POST /webhooks/github': case 'POST /api/webhooks/github': return json(await github.handleWebhook(request, env), 200, cors)
-        case 'POST /github/sync': case 'POST /api/github/sync': return json(await github.handleGithubSync(request, env).then((r) => r.json()), 200, cors)
+        case 'POST /github/sync': case 'POST /api/github/sync': return json(await github.handleGithubSync(request, env), 200, cors)
         default: throw new HttpError(404, 'Not found')
       }
     } catch (e) {

@@ -419,7 +419,7 @@ export const listGithubCommits = (projectId) =>
   )
 
 export const listGithubBranches = (projectId) =>
-  run(supabase.from('project_github_branches').select('*').eq('project_id', projectId).order('updated_at', { ascending: false }))
+  run(supabase.from('project_github_branches').select('*').eq('project_id', projectId))
 
 export const listGithubPullRequests = (projectId) =>
   run(
