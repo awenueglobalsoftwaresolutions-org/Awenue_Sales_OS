@@ -37,6 +37,16 @@ export const BILLING_EVENTS = [
   'invoice_cancelled',
 ]
 
+export const CRM_EVENTS = [
+  'lead_assigned',
+  'lead_status_changed',
+  'task_assigned',
+  'task_status_changed',
+  'deal_stage_changed',
+  'project_assigned',
+  'activity_recorded',
+]
+
 export function formatSenderString(name, email) {
   const cleanName = (name || '').trim().replace(/[<>"\r\n]/g, '')
   const cleanEmail = (email || '').trim().toLowerCase()
@@ -48,7 +58,7 @@ export function formatSenderString(name, email) {
  * Strictly guarantees that support cannot be used for billing, and vice versa.
  */
 export function getSenderConfig(eventType, env = {}) {
-  const isSupport = SUPPORT_EVENTS.includes(eventType)
+  const isSupport = SUPPORT_EVENTS.includes(eventType) || CRM_EVENTS.includes(eventType)
   const isBilling = BILLING_EVENTS.includes(eventType)
 
   if (!isSupport && !isBilling) {

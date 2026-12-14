@@ -8,7 +8,7 @@ import Avatar from '../common/Avatar'
 
 export default function Sidebar({ collapsed, onToggle, mobileOpen, onCloseMobile }) {
   const { profile, user, can } = useAuth()
-  const counts = useFetch(getTaskCounts, [])
+  const counts = useFetch(getTaskCounts, [], { cacheKey: 'tasks:counts', ttlMs: 30_000 })
   const wide = !collapsed || mobileOpen
   const overdue = counts.data?.overdue || 0
   const displayName = profile?.full_name || user?.email || 'You'

@@ -78,13 +78,13 @@ function ListCard({ title, icon: Icon, to, state, empty, iconTone = 'brand', chi
 
 export default function Dashboard() {
   const { profile, can } = useAuth()
-  const stats = useFetch(getDashboardStats, [])
-  const leadBreakdown = useFetch(getLeadSourceBreakdown, [])
-  const activities = useFetch(listRecentActivities, [])
-  const tasks = useFetch(listUpcomingTasks, [])
-  const leads = useFetch(listRecentLeads, [])
-  const openTickets = useFetch(() => listOpenTickets(6), [])
-  const activeProjects = useFetch(() => listActiveProjects(6), [])
+  const stats = useFetch(getDashboardStats, [], { cacheKey: 'dashboard:stats', ttlMs: 30_000 })
+  const leadBreakdown = useFetch(getLeadSourceBreakdown, [], { cacheKey: 'dashboard:leadBreakdown', ttlMs: 30_000 })
+  const activities = useFetch(listRecentActivities, [], { cacheKey: 'dashboard:activities', ttlMs: 30_000 })
+  const tasks = useFetch(listUpcomingTasks, [], { cacheKey: 'dashboard:tasks', ttlMs: 30_000 })
+  const leads = useFetch(listRecentLeads, [], { cacheKey: 'dashboard:leads', ttlMs: 30_000 })
+  const openTickets = useFetch(() => listOpenTickets(6), [], { cacheKey: 'dashboard:tickets', ttlMs: 30_000 })
+  const activeProjects = useFetch(() => listActiveProjects(6), [], { cacheKey: 'dashboard:projects', ttlMs: 30_000 })
   const first = profile?.full_name?.split(' ')[0]
   const hour = new Date().getHours()
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
