@@ -57,7 +57,7 @@ export default function StatTile({ icon: Icon, label, value, sub, to, onClick, t
     </>
   )
 
-  const cls = `group block w-full rounded-2xl border ${t.border} bg-white p-3.5 sm:p-4 text-left shadow-card transition duration-150 hover:-translate-y-0.5 hover:shadow-card-hover`
+  const cls = `group block w-full rounded-xl border ${t.border} bg-white p-3.5 sm:p-4 text-left shadow-card transition duration-150 hover:-translate-y-0.5 hover:shadow-card-hover`
   if (to) return <Link to={to} className={cls}>{content}</Link>
   if (onClick) return <button type="button" onClick={onClick} className={cls}>{content}</button>
   return <div className={cls}>{content}</div>

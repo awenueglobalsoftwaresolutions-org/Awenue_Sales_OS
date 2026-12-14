@@ -93,7 +93,7 @@ export default function Topbar({ onOpenMobile }) {
   }
 
   return (
-    <header className="relative z-30 flex h-14 shrink-0 items-center justify-between gap-2 sm:gap-3 border-b border-ink-100 bg-white/95 px-3 backdrop-blur-md sm:px-6">
+    <header className="relative z-30 flex h-[68px] shrink-0 items-center justify-between gap-2 sm:gap-3 border-b border-ink-200 bg-white/95 px-3 backdrop-blur-md sm:px-6">
       {/* Left side: Mobile trigger + Mobile logo + Breadcrumb context + Search */}
       <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3.5">
         <button

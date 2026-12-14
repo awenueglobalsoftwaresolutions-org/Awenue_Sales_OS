@@ -2,7 +2,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
 
 export default function DataTable({ columns, rows, loading, sort, onSort, onRowClick, empty, rowClassName }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-ink-100 bg-white shadow-card">
+    <div className="overflow-hidden rounded-xl border border-ink-200/80 bg-white shadow-card">
       <div className="thin-scrollbar overflow-x-auto">
         <table className="w-full text-left text-[13px]">
           <thead className="border-b border-ink-100 bg-ink-50/90 text-[10.5px] font-semibold uppercase tracking-wider text-ink-500">
