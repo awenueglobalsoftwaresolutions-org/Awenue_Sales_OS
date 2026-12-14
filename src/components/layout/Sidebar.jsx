@@ -18,8 +18,8 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onCloseMobile
       {mobileOpen && <div className="fixed inset-0 z-40 bg-ink-900/40 backdrop-blur-[1px] lg:hidden" onClick={onCloseMobile} aria-hidden />}
       <aside
         aria-label="Main navigation"
-        className={`fixed inset-y-0 left-0 z-50 flex flex-col border-r border-ink-200 bg-white text-ink-600 transition-all duration-200 lg:relative
-          ${mobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full lg:translate-x-0'} ${wide ? 'w-[250px]' : 'w-[76px]'}`}
+        className={`fixed inset-y-0 left-0 z-50 flex flex-col border-r border-ink-100 bg-white transition-all duration-200 lg:relative
+          ${mobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full lg:translate-x-0'} ${wide ? 'w-[260px] lg:w-[15%] lg:min-w-[200px] lg:max-w-[260px]' : 'w-[68px]'}`}
       >
         {/* Desktop Collapse / Expand Toggle */}
         <button
@@ -33,27 +33,27 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onCloseMobile
         </button>
 
         {/* Brand Header */}
-        <div className={`flex h-[68px] shrink-0 items-center border-b border-ink-200 px-4 ${wide ? 'justify-between gap-2' : 'justify-center'}`}>
+        <div className={`flex h-14 shrink-0 items-center border-b border-ink-100 px-3.5 ${wide ? 'justify-between gap-2' : 'justify-center'}`}>
           <Link to="/" onClick={onCloseMobile} className="flex min-w-0 items-center gap-2.5 group">
             <img
               src="/brand/awenue-mark.webp"
               alt="Awenue"
               width="32"
               height="32"
-              className="h-8 w-8 shrink-0 rounded-lg bg-brand-50 p-1 object-contain ring-1 ring-brand-200/60 transition-transform group-hover:scale-105"
+              className="h-8 w-8 shrink-0 object-contain transition-transform group-hover:scale-105"
             />
             {wide && (
               <div className="min-w-0 leading-tight">
-                <p className="truncate text-[13.5px] font-bold tracking-tight text-ink-900 group-hover:text-brand-600 transition-colors">Awenue Sales OS</p>
+                <p className="truncate text-[13px] font-bold tracking-tight text-ink-900 group-hover:text-brand-600 transition-colors">Awenue Sales OS</p>
                 <div className="flex items-center gap-1.5 text-[10px] text-ink-500">
-                  <span className="h-1.5 w-1.5 rounded-full bg-brand-500" />
-                  <span className="truncate font-medium">{profile?.workspace?.name || 'Awenue Global'}</span>
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  <span className="truncate font-medium">{profile?.workspace?.name || 'Live Workspace'}</span>
                 </div>
               </div>
             )}
           </Link>
 
-          <button className="btn-ghost min-h-[40px] min-w-[40px] !p-2 text-ink-500 hover:bg-ink-100 hover:text-ink-900 lg:hidden" onClick={onCloseMobile} aria-label="Close menu">
+          <button className="btn-ghost min-h-[40px] min-w-[40px] !p-2 lg:hidden" onClick={onCloseMobile} aria-label="Close menu">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -70,7 +70,7 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onCloseMobile
                     {group.title}
                   </p>
                 )}
-                {group.title && !wide && <div className="mx-2 mb-2 border-t border-ink-200" />}
+                {group.title && !wide && <div className="mx-2 mb-2 border-t border-ink-100" />}
                 <div className="space-y-0.5">
                   {items.map(({ to, label, icon: Icon, end }) => {
                     const showOverdue = to === '/tasks' && overdue > 0
@@ -82,16 +82,16 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onCloseMobile
                         title={!wide ? label : undefined}
                         onClick={onCloseMobile}
                         className={({ isActive }) =>
-                          `group relative flex items-center gap-2.5 rounded-lg px-2.5 py-2.5 lg:py-2 text-[13px] font-medium transition duration-150
+                          `group relative flex items-center gap-2.5 rounded-xl px-2.5 py-2.5 lg:py-2 text-[13px] font-medium transition duration-150
                            ${isActive
-                            ? 'bg-brand-50 font-semibold text-brand-700 ring-1 ring-brand-200/80'
-                            : 'text-ink-600 hover:bg-ink-50 hover:text-ink-900'} ${!wide ? 'justify-center !px-1.5' : ''}`
+                            ? 'bg-brand-50/90 font-semibold text-brand-700 ring-1 ring-brand-200/70 shadow-xs'
+                            : 'text-ink-600 hover:bg-ink-50/90 hover:text-ink-900'} ${!wide ? 'justify-center !px-1.5' : ''}`
                         }
                       >
                         {({ isActive }) => (
                           <>
                             {isActive && wide && (
-                              <span className="absolute -left-1 top-2 bottom-2 w-1 rounded-r-full bg-brand-600" />
+                              <span className="absolute -left-1 top-2 bottom-2 w-1 rounded-r-full bg-brand-600 shadow-sm shadow-brand-500/50" />
                             )}
                             <span className={`relative grid h-6 w-6 shrink-0 place-items-center rounded-lg transition ${isActive ? 'text-brand-600' : 'text-ink-400 group-hover:text-brand-600'}`}>
                               <Icon className="h-4 w-4" aria-hidden />
@@ -123,12 +123,12 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onCloseMobile
         </nav>
 
         {/* Compact User Footer */}
-        <div className="shrink-0 border-t border-ink-200 p-2.5">
+        <div className="shrink-0 border-t border-ink-100 p-2.5">
           {wide ? (
-            <div className="flex items-center gap-2.5 rounded-xl border border-ink-200 bg-ink-50/70 p-2 transition hover:border-ink-300 hover:bg-ink-50">
+            <div className="flex items-center gap-2.5 rounded-xl border border-ink-100 bg-ink-50/60 p-2 transition hover:border-ink-200 hover:bg-ink-50">
               <div className="relative shrink-0">
                 <Avatar person={profile || { full_name: displayName }} size={30} />
-                <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-brand-500 ring-2 ring-white" />
+                <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-white" />
               </div>
               <div className="min-w-0 flex-1 leading-tight">
                 <p className="truncate text-xs font-semibold text-ink-900">{displayName}</p>
@@ -150,11 +150,11 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onCloseMobile
               onClick={onCloseMobile}
               title={`${displayName} · Settings`}
               aria-label="Settings"
-              className="flex justify-center rounded-xl bg-ink-50 p-2 transition hover:bg-ink-100"
+              className="flex justify-center rounded-xl bg-ink-50/80 p-2 transition hover:bg-ink-100"
             >
               <div className="relative">
                 <Avatar person={profile || { full_name: displayName }} size={30} />
-                <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-brand-500 ring-2 ring-white" />
+                <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-white" />
               </div>
             </Link>
           )}
